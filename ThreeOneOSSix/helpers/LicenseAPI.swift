@@ -353,6 +353,14 @@ final class AccessChannel {
     ) async throws -> Response {
         let (data, response) = try await perform(request)
         let inner = try box.unpack(data, publicKey: configuration.responsePublicKey)
+        // Preserve key-specific errors before generic 401/403 handling.
+        if Response.self == PendingActivation.self,
+           let status = (response as? HTTPURLResponse)?.statusCode,
+           [400, 401, 403, 404, 422].contains(status),
+           let failure = try? decoder.decode(ServerError.self, from: inner),
+           [failure.error, failure.message].compactMap({ $0 }).contains(where: ActivationKeyRejection.matches) {
+            throw ActivationKeyRejection()
+        }
         try validate(response: response, data: inner)
         do {
             return try decoder.decode(Response.self, from: inner)
@@ -704,5 +712,23 @@ private enum TLSPin {
             value: Data(bytes[index..<end]),
             end: end
         )
+    }
+}
+
+struct ActivationKeyRejection: LocalizedError {
+    var errorDescription: String? { "Invalid License" }
+
+    static func matches(_ raw: String) -> Bool {
+        let words = raw.lowercased().split { !$0.isLetter && !$0.isNumber }.joined(separator: " ")
+        let phrases = [
+            "invalid license", "invalid key", "wrong key", "incorrect key",
+            "wrong license key", "incorrect license key", "unknown license key",
+            "key not found", "license not found", "license key not found",
+            "license key is invalid", "license is invalid", "key is invalid",
+            "license key invalid", "license invalid", "key invalid",
+            "license key does not exist", "license does not exist",
+            "enter a valid license key", "invalid license key"
+        ]
+        return phrases.contains(words) || words.hasPrefix("invalid license key ")
     }
 }
