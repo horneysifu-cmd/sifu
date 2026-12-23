@@ -1,0 +1,44 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build iOS App
+        run: |
+          xcodebuild \
+            -project AIM-CORE.xcodeproj \
+            -scheme AIM-CORE \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Create IPA
+        run: |
+          mkdir -p Payload
+          cp -R "build/Build/Products/Release-iphoneos/AIM CORE.app" Payload/
+          zip -qry AIM-CORE-unsigned.ipa Payload/
+
+      - name: Upload IPA to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}-${{ github.run_attempt }}" \
+            AIM-CORE-unsigned.ipa \
+            --title "AIM CORE Build ${{ github.run_number }}" \
+            --notes "Unsigned IPA" \
+            --target "${{ github.sha }}"
