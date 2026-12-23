@@ -88,7 +88,7 @@ private struct UnsupportedOSLaunchView: View {
                     .font(.system(size: 28, weight: .bold))
                     .foregroundStyle(AppTheme.primaryText)
 
-                Text("This version of Robo requires iOS 26.6.0 or later.")
+                Text("This version of AIM CORE requires iOS 26.6.0 or later.")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(AppTheme.secondaryText)
                     .multilineTextAlignment(.center)
