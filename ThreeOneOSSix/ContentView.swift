@@ -55,11 +55,9 @@ struct ContentView: View {
         ZStack {
             AppTheme.pageBackground.ignoresSafeArea()
             // Persistent background video: keep one shared player at the root so tab navigation does not restart it.
-            VitaBannerVideo(isPlaying: true, resourceName: "background")
                 .ignoresSafeArea()
                 .scaleEffect(1.04)
             Color.black.opacity(0.16).ignoresSafeArea()
-            FallingStarsBackground()
 
             pageScroll(homeGamesPage)
                 .opacity(tab == .home ? 1 : 0)
