@@ -32,37 +32,6 @@ struct ContentView: View {
         return availableGames.first(where: { $0.id == selectedGameID })
     }
 
-    private func category(with id: String?) -> ContentCategoryDescriptor? {
-        guard let id else { return nil }
-        return contentUpdates.categories.first(where: { $0.id == id })
-    }
-
-    private func subcategory(with id: String?) -> ContentCategoryDescriptor? {
-        guard let id else { return nil }
-        for parent in contentUpdates.categories {
-            if let child = parent.subcategories.first(where: { $0.id == id }) {
-                return child
-            }
-        }
-        return nil
-    }
-
-    private func packageIDs(_ functions: [ContentCategoryFunctionDescriptor]) -> Set<String> {
-        Set(functions.compactMap { UUID(uuidString: $0.packageID)?.uuidString.lowercased() })
-    }
-
-    private func directFunctionIDs(for game: ContentGameDescriptor) -> Set<String> {
-        _ = game
-        let categorized = Set(
-            contentUpdates.categories
-                .flatMap { category in
-                    category.functions + category.subcategories.flatMap(\.functions)
-                }
-                .compactMap { UUID(uuidString: $0.packageID)?.uuidString.lowercased() }
-        )
-        return contentUpdates.directFunctionIDs.subtracting(categorized)
-    }
-
     private func items(for game: ContentGameDescriptor, packageIDs: Set<String>? = nil) -> [PatchLibraryItem] {
 
         items
@@ -177,10 +146,6 @@ struct ContentView: View {
             Task { await contentUpdates.checkForUpdates(session: licenseSession, store: store) }
         }
         .task { await contentUpdates.checkForUpdates(session: licenseSession, store: store) }
-        .task(id: selectedGame?.id) {
-            guard let game = selectedGame else { return }
-            await contentUpdates.refreshCategories(for: game, session: licenseSession)
-        }
         .task {
             showNotice = false
             if let notice = await licenseSession.loginNotice() {
@@ -269,156 +234,30 @@ struct ContentView: View {
     }
 
     private func functionPage(for game: ContentGameDescriptor) -> some View {
-        Group {
-            if let subcategory = subcategory(with: selectedSubcategoryID) {
-                hierarchyPage(
-                    title: subcategory.name,
-                    icon: subcategory.icon,
-                    backTitle: category(with: subcategory.parentId)?.name ?? game.name,
-                    onBack: { selectedSubcategoryID = nil },
-                    functions: items(for: game, packageIDs: packageIDs(subcategory.functions)),
-                    children: []
-                )
-            } else if let category = category(with: selectedCategoryID) {
-                hierarchyPage(
-                    title: category.name,
-                    icon: category.icon,
-                    backTitle: game.name,
-                    onBack: {
-                        selectedCategoryID = nil
-                        selectedSubcategoryID = nil
-                    },
-                    functions: items(for: game, packageIDs: packageIDs(category.functions)),
-                    children: category.subcategories
-                )
-            } else {
-                VStack(alignment: .leading, spacing: 20) {
-                    HStack(spacing: 12) {
-                        ContentGameIcon(game: game, size: 48)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(game.name)
-                                .font(.system(size: 20, weight: .bold))
-                                .foregroundStyle(AppTheme.primaryText)
-                            Text(language.text("common.functions").uppercased())
-                                .font(.system(size: 11, weight: .bold))
-                                .tracking(1.0)
-                                .foregroundStyle(AppTheme.accent)
-                        }
-                        Spacer()
-                        Button("Switch Game") {
-                            selectedGameID = nil
-                            selectedCategoryID = nil
-                            selectedSubcategoryID = nil
-                        }
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(AppTheme.accent)
-                    }
-
-                    let directFunctions = items(
-                        for: game,
-                        packageIDs: directFunctionIDs(for: game)
-                    )
-                    if !directFunctions.isEmpty {
-                        functionList(directFunctions)
-                    }
-
-                    categoryGrid(contentUpdates.categories.filter { $0.parentId == nil })
-                }
-            }
-        }
-    }
-
-    private func hierarchyPage(
-        title: String,
-        icon: String,
-        backTitle: String,
-        onBack: @escaping () -> Void,
-        functions: [PatchLibraryItem],
-        children: [ContentCategoryDescriptor]
-    ) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 12) {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(AppTheme.primaryText)
-                        .frame(width: 36, height: 36)
-                        .background(AppTheme.card, in: Circle())
-                }
-                .buttonStyle(.plain)
-
-                categoryIcon(icon, size: 48)
-
+                ContentGameIcon(game: game, size: 48)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
+                    Text(game.name)
                         .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(AppTheme.primaryText)
-                    Text(backTitle)
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(AppTheme.secondaryText)
+                    Text(language.text("common.functions").uppercased())
+                        .font(.system(size: 11, weight: .bold))
+                        .tracking(1.0)
+                        .foregroundStyle(AppTheme.accent)
                 }
                 Spacer()
-            }
-
-            functionList(functions)
-            categoryGrid(children)
-        }
-    }
-
-    private func categoryGrid(_ categories: [ContentCategoryDescriptor]) -> some View {
-        guard !categories.isEmpty else { return AnyView(EmptyView()) }
-        return AnyView(
-            LazyVStack(spacing: 10) {
-                ForEach(categories) { category in
-                    Button {
-                        if category.parentId == nil {
-                            selectedCategoryID = category.id
-                            selectedSubcategoryID = nil
-                        } else {
-                            selectedSubcategoryID = category.id
-                        }
-                    } label: {
-                        HStack(spacing: 14) {
-                            categoryIcon(category.icon, size: 52)
-                            Text(category.name)
-                                .font(.system(size: 16, weight: .bold))
-                                .foregroundStyle(AppTheme.primaryText)
-                                .lineLimit(1)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundStyle(AppTheme.secondaryText)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 82)
-                        .padding(.horizontal, 14)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .strokeBorder(AppTheme.hairline, lineWidth: 0.5)
-                        }
-                    }
-                    .buttonStyle(.plain)
+                Button("Switch Game") {
+                    selectedGameID = nil
                 }
-            }
-        )
-    }
-
-    @ViewBuilder
-    private func categoryIcon(_ icon: String, size: CGFloat) -> some View {
-        if let image = uploadedImage(icon) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFit()
-                .frame(width: size, height: size)
-                .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
-        } else {
-            Image(systemName: icon.isEmpty ? "folder.fill" : icon)
-                .font(.system(size: size * 0.46, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(AppTheme.accent)
-                .frame(width: size, height: size)
-                .background(AppTheme.pageBackground, in: RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
+            }
+
+            // Show every installed function directly; category metadata is not required.
+            functionList(items(for: game))
         }
     }
-
 
     private func functionList(
         _ rows: [PatchLibraryItem],
