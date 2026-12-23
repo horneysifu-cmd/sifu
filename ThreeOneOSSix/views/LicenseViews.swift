@@ -88,7 +88,7 @@ private struct UnsupportedOSLaunchView: View {
                     .font(.system(size: 28, weight: .bold))
                     .foregroundStyle(AppTheme.primaryText)
 
-                Text("This version of AIM CORE requires iOS 26.6.0 or later.")
+                Text("This version of NEXORA EXTERNAL requires iOS 26.6.0 or later.")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(AppTheme.secondaryText)
                     .multilineTextAlignment(.center)
@@ -146,7 +146,7 @@ private struct AppLaunchLoadingView: View {
         ZStack {
             AppTheme.pageBackground.ignoresSafeArea()
             VStack(spacing: 0) {
-                Text("AIM CORE")
+                Text("NEXORA EXTERNAL")
                     .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(AppTheme.primaryText)
                     .frame(maxWidth: .infinity)
@@ -209,7 +209,7 @@ struct LicenseActivationView: View {
                             Spacer(minLength: 24)
 
                             VStack(spacing: 14) {
-                                Text("AIM CORE")
+                                Text("NEXORA EXTERNAL")
                                     .font(.system(size: 34, weight: .heavy))
                                     .tracking(1.0)
                                     .foregroundStyle(.white)
@@ -527,7 +527,7 @@ struct RequiredContentUpdateView: View {
                 ScrollView {
                     VStack(spacing: 36) {
                         Spacer(minLength: 48)
-                        Text("AIM CORE")
+                        Text("NEXORA EXTERNAL")
                             .font(.system(size: 22, weight: .bold))
                             .foregroundStyle(AppTheme.primaryText)
                         releaseNotes
