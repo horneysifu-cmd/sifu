@@ -106,6 +106,41 @@ final class LicenseSessionController: ObservableObject {
         return (message, url)
     }
 
+    func activationContact() async -> ActivationContactPayload? {
+        for _ in 0..<40 where api == nil {
+            if case .loading = state {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                continue
+            }
+            break
+        }
+
+        guard let api,
+              let contact = await api.activationContact(),
+              contact.enabled,
+              let url = URL(string: contact.url),
+              url.scheme?.lowercased() == "https",
+              url.user == nil,
+              url.password == nil,
+              let host = url.host,
+              !host.isEmpty,
+              url.absoluteString.count <= 2_048 else {
+            return nil
+        }
+
+        let label = contact.label?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let displayName = contact.displayName?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !(label?.isEmpty ?? true) || !(displayName?.isEmpty ?? true) else {
+            return nil
+        }
+        return ActivationContactPayload(
+            enabled: true,
+            label: label,
+            displayName: displayName,
+            url: url.absoluteString
+        )
+    }
+
     private static func allowedBotURL(_ url: URL) -> Bool {
         guard url.scheme?.lowercased() == "https",
               url.user == nil,
