@@ -91,7 +91,7 @@ struct ContentView: View {
         .tint(AppTheme.accent)
 .preferredColorScheme(.light)
         .alert(
-            "AIM CORE",
+            "NEXORA EXTERNAL",
             isPresented: Binding(
                 get: { controller.message != nil },
                 set: { if !$0 { controller.message = nil } }
@@ -459,7 +459,7 @@ struct ContentView: View {
             HStack(spacing: 14) {
                 AppLogo(size: 52)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("AIM CORE")
+                    Text("NEXORA EXTERNAL")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(AppTheme.primaryText)
                     Text(language.text("common.play_beyond_limits"))
@@ -535,25 +535,13 @@ struct ContentView: View {
                 VitaProfileRow(
                     icon: "info.circle.fill",
                     title: language.text("common.name"),
-                    value: "AIM CORE"
+                    value: "NEXORA EXTERNAL"
                 )
                 VitaProfileRow(
                     icon: "square.stack.3d.up.fill",
                     title: language.text("common.version"),
                     value: appVersion
                 )
-            }
-
-            profileSection("Developer") {
-                Link(destination: URL(string: "https://t.me/sifu_ios")!) {
-                    VitaProfileRow(
-                        icon: "person.fill",
-                        title: "Developer Name",
-                        value: "@sifu_ios"
-                    )
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
             }
 
             profileSection(language.text("common.account")) {
@@ -656,7 +644,7 @@ struct ContentView: View {
             HStack(spacing: 14) {
                 AppLogo(size: 52)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("AIM CORE")
+                    Text("NEXORA EXTERNAL")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(AppTheme.primaryText)
                     Text(language.text("common.play_beyond_limits").uppercased())

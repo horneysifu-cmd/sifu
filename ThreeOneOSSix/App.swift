@@ -35,7 +35,7 @@ struct ThreeOneOSSixApp: App {
             SandboxAccess.prepare()
         }
         TempSpaceRegistry.purgeExpired()
-        log("app: AIM CORE launching")
+        log("app: NEXORA EXTERNAL launching")
     }
 
     var body: some Scene {
