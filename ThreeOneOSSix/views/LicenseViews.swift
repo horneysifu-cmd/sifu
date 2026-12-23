@@ -173,8 +173,10 @@ private struct AppLaunchLoadingView: View {
 struct LicenseActivationView: View {
     @Environment(\.appLanguage) private var language
     @EnvironmentObject private var session: LicenseSessionController
+    @Environment(\.openURL) private var openURL
     @State private var licenseKey = ""
     @State private var showSettings = false
+    @State private var activationContact: ActivationContactPayload?
 
     var body: some View {
         ZStack {
@@ -280,11 +282,39 @@ struct LicenseActivationView: View {
                                 .disabled(session.isWorking || licenseKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                                  .padding(.top, 10)
 
-                                Text("No key? Contact your seller.")
-                                    .font(.system(size: 12, weight: .medium))
-                                    .foregroundStyle(.white.opacity(0.62))
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                                    .padding(.top, 4)
+                                if let contact = activationContact,
+                                   let url = URL(string: contact.url) {
+                                    VStack(spacing: 6) {
+                                        if let displayName = contact.displayName,
+                                           !displayName.isEmpty {
+                                            Text(displayName)
+                                                .font(.system(size: 12, weight: .medium))
+                                                .foregroundStyle(.white.opacity(0.72))
+                                        }
+                                        Button {
+                                            openURL(url)
+                                        } label: {
+                                            HStack(spacing: 8) {
+                                                Image(systemName: "paperplane.fill")
+                                                Text((contact.label?.isEmpty == false ? contact.label : nil) ?? "Activation Contact")
+                                            }
+                                            .font(.system(size: 13, weight: .semibold))
+                                            .foregroundStyle(AppTheme.accent)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 12)
+                                            .background(AppTheme.accent.opacity(0.10), in: Capsule())
+                                            .overlay(Capsule().stroke(AppTheme.accent.opacity(0.25), lineWidth: 1))
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                    .padding(.top, 8)
+                                } else {
+                                    Text("No key? Contact your seller.")
+                                        .font(.system(size: 12, weight: .medium))
+                                        .foregroundStyle(.white.opacity(0.62))
+                                        .frame(maxWidth: .infinity, alignment: .center)
+                                        .padding(.top, 4)
+                                }
                             }
                             .padding(.top, 24)
 
@@ -310,6 +340,9 @@ struct LicenseActivationView: View {
             }
         }
         .tint(AppTheme.accent)
+        .task {
+            activationContact = await session.activationContact()
+        }
         .sheet(isPresented: $showSettings) {
             SettingsView(licenseScreen: true)
         }
