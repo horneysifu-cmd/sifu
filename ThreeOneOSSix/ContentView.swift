@@ -12,8 +12,6 @@ struct ContentView: View {
     @StateObject private var controller = VitaPatchController()
     @State private var tab: VitaTab = .home
     @State private var selectedGameID: String?
-    @State private var selectedCategoryID: String?
-    @State private var selectedSubcategoryID: String?
     @State private var pendingPatchID: UUID?
     @State private var pendingOpen: Bool?
     @State private var showNotice = false
@@ -192,8 +190,6 @@ struct ContentView: View {
                 ForEach(availableGames) { game in
                     Button {
                         selectedGameID = game.id
-                        selectedCategoryID = nil
-                        selectedSubcategoryID = nil
                     } label: {
                         HStack(spacing: 14) {
                             ContentGameIcon(game: game, size: 52)
