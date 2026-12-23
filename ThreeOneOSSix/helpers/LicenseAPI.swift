@@ -80,6 +80,13 @@ struct LoginNoticePayload: Decodable {
     let url: String
 }
 
+struct ActivationContactPayload: Decodable {
+    let enabled: Bool
+    let label: String?
+    let displayName: String?
+    let url: String
+}
+
 final class AccessChannel {
     private struct ServerError: Decodable {
         let message: String?
@@ -109,6 +116,21 @@ final class AccessChannel {
             try validate(response: response, data: data)
             guard data.count <= 4_096 else { return nil }
             return try decoder.decode(LoginNoticePayload.self, from: data)
+        } catch {
+            return nil
+        }
+    }
+
+    func activationContact() async -> ActivationContactPayload? {
+        do {
+            var request = URLRequest(url: try endpoint(path: "v1/robo/activation-contact"))
+            request.httpMethod = "GET"
+            request.timeoutInterval = 12
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            let (data, response) = try await perform(request)
+            try validate(response: response, data: data)
+            guard data.count <= 4_096 else { return nil }
+            return try decoder.decode(ActivationContactPayload.self, from: data)
         } catch {
             return nil
         }
