@@ -209,7 +209,7 @@ struct LicenseActivationView: View {
                             Spacer(minLength: 24)
 
                             VStack(spacing: 14) {
-                                Text("ROBO SUPER")
+                                Text("AIM CORE")
                                     .font(.system(size: 34, weight: .heavy))
                                     .tracking(1.0)
                                     .foregroundStyle(.white)
