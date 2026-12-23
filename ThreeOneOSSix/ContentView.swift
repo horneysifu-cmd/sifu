@@ -544,18 +544,6 @@ struct ContentView: View {
                 )
             }
 
-            profileSection("Developer") {
-                Link(destination: URL(string: "https://t.me/sifu_ios")!) {
-                    VitaProfileRow(
-                        icon: "person.fill",
-                        title: "Developer Name",
-                        value: "@sifu_ios"
-                    )
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-
             profileSection(language.text("common.account")) {
                 Button {
                     showResetConfirmation = true
