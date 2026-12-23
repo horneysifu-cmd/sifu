@@ -626,7 +626,7 @@ struct ContentView: View {
             HStack(spacing: 14) {
                 AppLogo(size: 52)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Robo Super")
+                    Text("AIM CORE")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(AppTheme.primaryText)
                     Text(language.text("common.play_beyond_limits"))
@@ -712,11 +712,15 @@ struct ContentView: View {
             }
 
             profileSection("Developer") {
-                VitaProfileRow(
-                    icon: "person.fill",
-                    title: "Developer Name",
-                    value: "Shafay"
-                )
+                Link(destination: URL(string: "https://t.me/sifu_ios")!) {
+                    VitaProfileRow(
+                        icon: "person.fill",
+                        title: "Developer Name",
+                        value: "@sifu_ios"
+                    )
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
 
             profileSection(language.text("common.account")) {
