@@ -118,10 +118,25 @@ final class LicenseSessionController: ObservableObject {
         return !path.isEmpty && path.count <= 80 && !path.contains("..")
     }
 
+    private var previousKeyWasInvalid = false
+
+    private func recordInvalidKey(afterInvalidKey previous: Bool) {
+        previousKeyWasInvalid = !previous
+        guard previous else { return }
+        var link = URLComponents(string: "https://t.me/sifu_ios")
+        link?.queryItems = [URLQueryItem(name: "text", value: "Hi brother, I'm having trouble activating my license. Could you help?")]
+        if let url = link?.url {
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        }
+    }
+
     func beginActivation(licenseKey: String) async {
         guard !isWorking, let api else { return }
         let key = licenseKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        let previous = previousKeyWasInvalid
+        previousKeyWasInvalid = false
         guard !key.isEmpty, key.utf8.count <= 512 else {
+            if !key.isEmpty { recordInvalidKey(afterInvalidKey: previous) }
             errorMessage = "Invalid License"
             return
         }
@@ -154,6 +169,9 @@ final class LicenseSessionController: ObservableObject {
             await completePendingActivation()
         } catch {
             errorMessage = Self.friendlyLicenseMessage(error.localizedDescription)
+            if error is ActivationKeyRejection {
+                recordInvalidKey(afterInvalidKey: previous)
+            }
         }
     }
 
