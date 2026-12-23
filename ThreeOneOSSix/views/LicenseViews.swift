@@ -146,7 +146,7 @@ private struct AppLaunchLoadingView: View {
         ZStack {
             AppTheme.pageBackground.ignoresSafeArea()
             VStack(spacing: 0) {
-                Text("Robo Super")
+                Text("AIM CORE")
                     .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(AppTheme.primaryText)
                     .frame(maxWidth: .infinity)
@@ -497,7 +497,7 @@ struct RequiredContentUpdateView: View {
                 ScrollView {
                     VStack(spacing: 36) {
                         Spacer(minLength: 48)
-                        Text("Robo Super")
+                        Text("AIM CORE")
                             .font(.system(size: 22, weight: .bold))
                             .foregroundStyle(AppTheme.primaryText)
                         releaseNotes

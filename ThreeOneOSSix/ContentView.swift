@@ -126,7 +126,7 @@ struct ContentView: View {
         .tint(AppTheme.accent)
 .preferredColorScheme(.light)
         .alert(
-            "Robo Super",
+            "AIM CORE",
             isPresented: Binding(
                 get: { controller.message != nil },
                 set: { if !$0 { controller.message = nil } }
@@ -702,7 +702,7 @@ struct ContentView: View {
                 VitaProfileRow(
                     icon: "info.circle.fill",
                     title: language.text("common.name"),
-                    value: "Robo Super"
+                    value: "AIM CORE"
                 )
                 VitaProfileRow(
                     icon: "square.stack.3d.up.fill",
@@ -823,7 +823,7 @@ struct ContentView: View {
             HStack(spacing: 14) {
                 AppLogo(size: 52)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Robo Super")
+                    Text("AIM CORE")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(AppTheme.primaryText)
                     Text(language.text("common.play_beyond_limits").uppercased())
