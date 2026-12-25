@@ -573,14 +573,9 @@ struct ContentView: View {
             profileSection("Developer") {
                 HStack(spacing: 12) {
                     VitaProfileIcon(systemName: "person.fill")
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Developer Name")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(AppTheme.primaryText)
-                        Text("@sifu_ios")
-                            .font(.system(size: 12))
-                            .foregroundStyle(AppTheme.secondaryText)
-                    }
+                    Text("CFO")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(AppTheme.secondaryText)
                     Spacer(minLength: 8)
                 }
                 .padding(.horizontal, 14)
@@ -641,59 +636,8 @@ struct ContentView: View {
                 Spacer(minLength: 0)
             }
 
-            VStack(alignment: .leading, spacing: 8) {
-                VitaSectionHeader(title: "Contact")
-                VitaProfileCard {
-                    infoLinkRow(
-                        title: "Telegram",
-                        subtitle: "@sifu_ios",
-                        icon: "paperplane.fill",
-                        url: "https://t.me/sifu_ios"
-                    )
-                }
-            }
-        }
-    }
 
-    private func infoLinkRow(
-        title: String,
-        subtitle: String,
-        icon: String,
-        url: String,
-        hiddenURL: String? = nil
-    ) -> some View {
-        Button {
-            if let destination = URL(string: url) {
-                openURL(destination)
-            }
-        } label: {
-            HStack(spacing: 12) {
-                VitaProfileIcon(systemName: icon)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(AppTheme.primaryText)
-                    Text(subtitle)
-                        .font(.system(size: 12))
-                        .foregroundStyle(AppTheme.secondaryText)
-                }
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(AppTheme.tertiaryText)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 11)
-            .frame(minHeight: 56)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .onLongPressGesture {
-            guard let hiddenURL, let destination = URL(string: hiddenURL) else { return }
-            openURL(destination)
-        }
-        .accessibilityLabel(title)
-        .accessibilityHint(subtitle)
     }
 
     private var compatibilityTint: Color {
