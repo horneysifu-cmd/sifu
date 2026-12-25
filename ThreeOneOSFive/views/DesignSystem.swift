@@ -644,7 +644,7 @@ final class VitaBannerPlayerView: UIView {
         self.fileExtension = fileExtension
         self.playsAudio = playsAudio
         super.init(frame: .zero)
-        backgroundColor = .black
+        backgroundColor = .clear
         clipsToBounds = true
     }
 
@@ -689,7 +689,13 @@ final class VitaBannerPlayerView: UIView {
         player = queue
         playerLayerView.player = queue
         playerLayerView.videoGravity = .resizeAspectFill
-        backgroundColor = .black
+        backgroundColor = .clear
+
+        // SwiftUI may request playback before the deferred AVPlayer is loaded.
+        // Honour that request after attaching the player, otherwise the view stays black.
+        if wantsPlayback {
+            queue.play()
+        }
     }
 
     func setPlaying(_ playing: Bool) {
