@@ -367,16 +367,3 @@ extension LicenseProfile {
     }
 }
 
-struct ActivationContact: Decodable, Equatable {
-    let enabled: Bool
-    let label: String
-    let displayName: String
-    let url: String
-
-    var telegramURL: URL? {
-        guard let parts = URLComponents(string: url), parts.scheme == "https",
-              let host = parts.host?.lowercased(), ["t.me", "telegram.me"].contains(host),
-              parts.user == nil, parts.password == nil, parts.path.count > 1 else { return nil }
-        return parts.url
-    }
-}
