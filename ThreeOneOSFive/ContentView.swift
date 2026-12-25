@@ -48,13 +48,14 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            AppTheme.pageBackground.ignoresSafeArea()
+            Color.black.ignoresSafeArea()
             VitaBannerVideo(
                 isPlaying: true,
                 resourceName: "background",
                 fileExtension: "mp4",
                 playsAudio: true
             )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea()
             .allowsHitTesting(false)
 
