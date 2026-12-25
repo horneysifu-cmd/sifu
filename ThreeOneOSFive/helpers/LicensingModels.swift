@@ -28,6 +28,35 @@ struct DeviceResetResult: Decodable {
     let ok: Bool
 }
 
+struct InvalidKeyRedirectSettings: Decodable, Equatable {
+    let enabled: Bool
+    let attemptLimit: Int
+    let redirectUrl: String
+    let message: String
+    let updatedAt: String?
+
+    var telegramURL: URL? {
+        guard var components = URLComponents(string: redirectUrl),
+              components.scheme?.lowercased() == "https",
+              let host = components.host?.lowercased(),
+              ["t.me", "telegram.me"].contains(host),
+              components.user == nil,
+              components.password == nil,
+              components.path.count > 1 else {
+            return nil
+        }
+        let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !text.isEmpty {
+            var items = components.queryItems ?? []
+            items.removeAll { $0.name == "text" }
+            items.append(URLQueryItem(name: "text", value: text))
+            components.queryItems = items
+        }
+        return components.url
+    }
+}
+
+
 struct OperationLease: Decodable {
     let lease: String
     let expiresAt: String
