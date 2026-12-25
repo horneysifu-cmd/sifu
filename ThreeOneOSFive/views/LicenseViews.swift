@@ -165,22 +165,7 @@ struct LicenseActivationView: View {
                                 .foregroundStyle(AppTheme.secondaryText)
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
-                            if let contact = session.activationContact, let url = contact.telegramURL {
-                                Link(destination: url) {
-                                    HStack(spacing: 8) {
-                                        Image(systemName: "paperplane.fill")
-                                        Text(contact.label)
-                                        if !contact.displayName.isEmpty {
-                                            Text(contact.displayName).foregroundStyle(AppTheme.secondaryText)
-                                        }
-                                    }
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundStyle(AppTheme.accent)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                                    .background(Color.white.opacity(0.06), in: Capsule())
-                                }
-                            }
+
                         }
                         .padding(.top, 22)
                         if let error = session.errorMessage {
@@ -202,12 +187,6 @@ struct LicenseActivationView: View {
                 .scrollDismissesKeyboard(.interactively)
             }
         }
-        }
-        .task {
-            while !Task.isCancelled {
-                await session.fetchActivationContact()
-                do { try await Task.sleep(nanoseconds: 15_000_000_000) } catch { break }
-            }
         }
         .tint(Color(red: 1.0, green: 0.25, blue: 0.68))
         .sheet(isPresented: $showSettings) {
