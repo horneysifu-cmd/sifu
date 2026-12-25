@@ -235,17 +235,6 @@ final class AccessChannel {
         }
     }
 
-    func fetchActivationContact() async throws -> ActivationContact {
-        var request = URLRequest(url: try endpoint(path: "/v1/robo/activation-contact"))
-        request.httpMethod = "GET"
-        request.timeoutInterval = 15
-        request.cachePolicy = .reloadIgnoringLocalCacheData
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        let (data, response) = try await perform(request)
-        try validate(response: response, data: data)
-        return try decoder.decode(ActivationContact.self, from: data)
-    }
-
     func latestManifest(
         accessToken: String,
         appVersion: String,
