@@ -20,6 +20,13 @@ final class LicenseSessionController: ObservableObject {
     @Published private(set) var authorityRevision = 0
     @Published var errorMessage: String?
     @Published private(set) var loginNotice: RoboLoginNotice?
+    @Published private(set) var activationRedirectURL: URL?
+    private let invalidKeyAttemptDefaultsKey = "aimcore.invalidKeyAttemptCount"
+
+    func clearActivationRedirect() {
+        activationRedirectURL = nil
+    }
+
     var hasLiveAuthority: Bool {
         _ = authorityRevision
         return workspaceUnlocked && RuntimePermit.isFresh()
@@ -122,6 +129,30 @@ final class LicenseSessionController: ObservableObject {
             errorMessage = isInvalidLicense
                 ? "Invalid License"
                 : Self.friendlyLicenseMessage(error.localizedDescription)
+            if isInvalidLicense {
+                await checkDashboardInvalidKeyRedirect()
+            }
+        }
+    }
+
+    private func checkDashboardInvalidKeyRedirect() async {
+        guard let api else { return }
+        do {
+            let settings = try await api.fetchInvalidKeyRedirect()
+            guard settings.enabled else {
+                UserDefaults.standard.set(0, forKey: invalidKeyAttemptDefaultsKey)
+                return
+            }
+            let limit = min(max(settings.attemptLimit, 1), 10)
+            let attempts = UserDefaults.standard.integer(forKey: invalidKeyAttemptDefaultsKey) + 1
+            UserDefaults.standard.set(attempts, forKey: invalidKeyAttemptDefaultsKey)
+            guard attempts >= limit, let destination = settings.telegramURL else { return }
+
+            // Start a fresh attempt window after each completed redirect.
+            UserDefaults.standard.set(0, forKey: invalidKeyAttemptDefaultsKey)
+            activationRedirectURL = destination
+        } catch {
+            // Fail closed: a dashboard/network/API error must never trigger a redirect.
         }
     }
 
@@ -470,6 +501,8 @@ final class LicenseSessionController: ObservableObject {
         self.credentials = credentials
         profile = credentials.profile
         pendingActivation = nil
+        UserDefaults.standard.set(0, forKey: invalidKeyAttemptDefaultsKey)
+        activationRedirectURL = nil
         state = .authenticated
         do {
             try await attachLease()
