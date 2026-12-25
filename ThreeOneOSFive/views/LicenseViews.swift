@@ -96,8 +96,7 @@ private struct AppLaunchLoadingView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
-            FallingStarsBackground()
+            Color.clear.ignoresSafeArea()
             VStack(spacing: 0) {
                 Text("AIM CORE")
                     .font(.system(size: 22, weight: .bold))
@@ -133,8 +132,7 @@ struct LicenseActivationView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
-            FallingStarsBackground()
+            Color.clear.ignoresSafeArea()
             VStack(spacing: 0) {
                 HStack {
                     Spacer()
@@ -385,7 +383,7 @@ private struct LicenseMessagePage<Actions: View>: View {
 
     var body: some View {
         ZStack {
-            AppTheme.pageBackground.ignoresSafeArea()
+            Color.clear.ignoresSafeArea()
             VStack(spacing: 18) {
                 Image(systemName: icon)
                     .font(.system(size: 36, weight: .medium))
@@ -426,8 +424,7 @@ struct RequiredContentUpdateView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
-            FallingStarsBackground()
+            Color.clear.ignoresSafeArea()
             GeometryReader { geometry in
                 ScrollView {
                     VStack(spacing: 36) {

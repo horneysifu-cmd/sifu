@@ -38,6 +38,18 @@ struct RoboIOSApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack {
+                // One app-wide video player sits behind activation, loading, and the main UI.
+                // The bundled clip includes its own audio track; keep it audible and looping.
+                VitaBannerVideo(
+                    isPlaying: true,
+                    resourceName: "background",
+                    fileExtension: "mp4",
+                    playsAudio: true
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+
                 LicenseGateView()
                     .environmentObject(appState)
                     .environmentObject(patchStore)

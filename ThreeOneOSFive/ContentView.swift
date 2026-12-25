@@ -48,17 +48,7 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
-            VitaBannerVideo(
-                isPlaying: true,
-                resourceName: "background",
-                fileExtension: "mp4",
-                playsAudio: true
-            )
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-
+            // The app-wide video background is hosted once in RoboIOSApp.
             pageScroll(homeGamesPage)
                 .opacity(tab == .home ? 1 : 0)
                 .allowsHitTesting(tab == .home)

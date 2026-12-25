@@ -1,0 +1,11 @@
+SIFU BUILD6 — FULL-SCREEN VIDEO BACKGROUND + AUDIO
+
+Changes made:
+1. Replaced ThreeOneOSFive/background.mp4 with the exact uploaded SIFU_BUILD6_BACKGROUND_AUDIO(1).mp4 clip.
+2. Moved video playback to the app root in App.swift so a single player sits behind the launch/loading, license activation, and authenticated app screens.
+3. Removed the duplicate background player from ContentView.swift to avoid overlapping playback/audio sessions.
+4. Removed the black/starfield opaque backgrounds from the launch/loading, license activation, blocked-message, and required-content-update screens so the app-wide video remains visible.
+5. Kept the existing AVPlayerLooper playback, resizeAspectFill full-screen scaling, and AVAudioSession playback configuration. The supplied MP4 contains H.264 portrait video (720x1280, 9:16, 30 fps) and AAC stereo audio (44.1 kHz).
+
+Important validation note:
+The Xcode project already includes ThreeOneOSFive/background.mp4 in its app resources, so no project-file resource entry change was required. This environment is Linux and does not have xcodebuild/iOS SDK; therefore an IPA build and on-device audio playback test could not be performed here. Open ThreeOneOSFive.xcodeproj on macOS and run the existing build-ipa.yml workflow to produce and verify the IPA.
