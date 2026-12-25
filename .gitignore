@@ -1,0 +1,8 @@
+.DS_Store
+DerivedData/
+build/
+output/
+*.xcuserstate
+xcuserdata/
+.env
+.env.*
