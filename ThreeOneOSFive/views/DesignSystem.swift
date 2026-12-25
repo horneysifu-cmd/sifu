@@ -681,7 +681,7 @@ final class VitaBannerPlayerView: UIView {
         if playsAudio {
             do {
                 let audioSession = AVAudioSession.sharedInstance()
-                try audioSession.setCategory(.playback, mode: .moviePlayback, options: [.mixWithOthers])
+                try audioSession.setCategory(.playback, mode: .moviePlayback, options: [])
                 try audioSession.setActive(true)
             } catch {
                 // Video remains available even if the device audio session cannot be activated.
