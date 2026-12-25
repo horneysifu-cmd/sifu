@@ -20,19 +20,6 @@ final class LicenseSessionController: ObservableObject {
     @Published private(set) var authorityRevision = 0
     @Published var errorMessage: String?
     @Published private(set) var loginNotice: RoboLoginNotice?
-    @Published private(set) var activationContact: ActivationContact?
-
-    func fetchActivationContact() async {
-        guard let api else { activationContact = nil; return }
-        do {
-            let settings = try await api.fetchActivationContact()
-            guard !Task.isCancelled else { return }
-            activationContact = settings.enabled && settings.telegramURL != nil ? settings : nil
-        } catch {
-            if !Task.isCancelled { activationContact = nil }
-        }
-    }
-
     var hasLiveAuthority: Bool {
         _ = authorityRevision
         return workspaceUnlocked && RuntimePermit.isFresh()
