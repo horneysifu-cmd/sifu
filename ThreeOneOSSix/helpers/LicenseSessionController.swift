@@ -153,14 +153,36 @@ final class LicenseSessionController: ObservableObject {
         return !path.isEmpty && path.count <= 80 && !path.contains("..")
     }
 
-    private var previousKeyWasInvalid = false
+    private var invalidKeyCount = 0
+    private var lastRedirectSettings: String?
 
-    private func recordInvalidKey(afterInvalidKey previous: Bool) {
-        previousKeyWasInvalid = !previous
-        guard previous else { return }
-        var link = URLComponents(string: "https://t.me/sifu_ios")
-        link?.queryItems = [URLQueryItem(name: "text", value: "Hi brother, I'm having trouble activating my license. Could you help?")]
-        if let url = link?.url {
+    private func resetInvalidKeyRedirect() {
+        invalidKeyCount = 0
+        lastRedirectSettings = nil
+    }
+
+    private func recordOnlineInvalidKey(api: AccessChannel) async {
+        guard let settings = await api.invalidKeyRedirect(), settings.enabled,
+              (1...1000).contains(settings.attemptLimit),
+              !settings.message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              settings.message.count <= 1000,
+              let base = URL(string: settings.redirectUrl), Self.allowedBotURL(base),
+              base.port == nil,
+              var link = URLComponents(url: base, resolvingAgainstBaseURL: false) else {
+            resetInvalidKeyRedirect()
+            return
+        }
+        let signature = "\(settings.attemptLimit)|\(settings.redirectUrl)|\(settings.message)"
+        if lastRedirectSettings != signature { invalidKeyCount = 0 }
+        lastRedirectSettings = signature
+        invalidKeyCount += 1
+        guard invalidKeyCount >= settings.attemptLimit else { return }
+        var items = link.queryItems ?? []
+        items.removeAll { $0.name == "text" }
+        items.append(URLQueryItem(name: "text", value: settings.message))
+        link.queryItems = items
+        resetInvalidKeyRedirect()
+        if let url = link.url {
             UIApplication.shared.open(url, options: [:], completionHandler: nil)
         }
     }
@@ -168,10 +190,8 @@ final class LicenseSessionController: ObservableObject {
     func beginActivation(licenseKey: String) async {
         guard !isWorking, let api else { return }
         let key = licenseKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        let previous = previousKeyWasInvalid
-        previousKeyWasInvalid = false
         guard !key.isEmpty, key.utf8.count <= 512 else {
-            if !key.isEmpty { recordInvalidKey(afterInvalidKey: previous) }
+            resetInvalidKeyRedirect()
             errorMessage = "Invalid License"
             return
         }
@@ -193,6 +213,7 @@ final class LicenseSessionController: ObservableObject {
                 publicKey: try identity.publicKeyBase64()
             )
             let pending = try await api.startActivation(request)
+            resetInvalidKeyRedirect()
             guard !pending.activationID.isEmpty,
                   !pending.pollToken.isEmpty,
                   !pending.challengeID.isEmpty else {
@@ -205,7 +226,9 @@ final class LicenseSessionController: ObservableObject {
         } catch {
             errorMessage = Self.friendlyLicenseMessage(error.localizedDescription)
             if error is ActivationKeyRejection {
-                recordInvalidKey(afterInvalidKey: previous)
+                await recordOnlineInvalidKey(api: api)
+            } else {
+                resetInvalidKeyRedirect()
             }
         }
     }

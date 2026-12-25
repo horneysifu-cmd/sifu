@@ -2,7 +2,7 @@ import AVFoundation
 import SwiftUI
 import UIKit
 
-// MARK: - NEXORA EXTERNAL Design System
+// MARK: - AIM CORE Design System
 // Monochrome diamond-glass theme – always light, no accent color switching.
 
 enum AppTheme {
@@ -198,7 +198,7 @@ struct VitaTitleWordmark: View {
     var body: some View {
         VStack(spacing: 6) {
             AppLogo(size: 72)
-            Text("NEXORA EXTERNAL")
+            Text("AIM CORE")
                 .font(.system(size: 26, weight: .heavy, design: .rounded))
                 .foregroundStyle(AppTheme.primaryText)
             Text("SECURITY SYSTEM")
@@ -207,7 +207,7 @@ struct VitaTitleWordmark: View {
                 .foregroundStyle(AppTheme.secondaryText)
         }
         .frame(maxWidth: maxWidth, alignment: .center)
-        .accessibilityLabel("NEXORA EXTERNAL")
+        .accessibilityLabel("AIM CORE")
     }
 }
 
@@ -479,7 +479,7 @@ struct StreamerPrivacyOverlay: View {
             AppTheme.pageBackground.ignoresSafeArea()
             VStack(spacing: 16) {
                 AppLogo(size: 60)
-                Text("NEXORA EXTERNAL")
+                Text("AIM CORE")
                     .font(.system(size: 27, weight: .bold))
                     .foregroundStyle(AppTheme.primaryText)
                 Text(language.text("license.streamer_mode"))

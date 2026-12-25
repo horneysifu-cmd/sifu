@@ -87,7 +87,7 @@ struct SettingsView: View {
             }
 
             VStack(alignment: .leading, spacing: 3) {
-                Text("NEXORA EXTERNAL")
+                Text("AIM CORE")
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(AppTheme.primaryText)
                 Text(language.text("settings.subtitle"))

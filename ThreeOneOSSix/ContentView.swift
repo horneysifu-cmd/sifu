@@ -55,9 +55,11 @@ struct ContentView: View {
         ZStack {
             AppTheme.pageBackground.ignoresSafeArea()
             // Persistent background video: keep one shared player at the root so tab navigation does not restart it.
+            VitaBannerVideo(isPlaying: true, resourceName: "background")
                 .ignoresSafeArea()
                 .scaleEffect(1.04)
             Color.black.opacity(0.16).ignoresSafeArea()
+            FallingStarsBackground()
 
             pageScroll(homeGamesPage)
                 .opacity(tab == .home ? 1 : 0)
@@ -91,7 +93,7 @@ struct ContentView: View {
         .tint(AppTheme.accent)
 .preferredColorScheme(.light)
         .alert(
-            "NEXORA EXTERNAL",
+            "AIM CORE",
             isPresented: Binding(
                 get: { controller.message != nil },
                 set: { if !$0 { controller.message = nil } }
@@ -459,7 +461,7 @@ struct ContentView: View {
             HStack(spacing: 14) {
                 AppLogo(size: 52)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("NEXORA EXTERNAL")
+                    Text("AIM CORE")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(AppTheme.primaryText)
                     Text(language.text("common.play_beyond_limits"))
@@ -535,12 +537,20 @@ struct ContentView: View {
                 VitaProfileRow(
                     icon: "info.circle.fill",
                     title: language.text("common.name"),
-                    value: "NEXORA EXTERNAL"
+                    value: "AIM CORE"
                 )
                 VitaProfileRow(
                     icon: "square.stack.3d.up.fill",
                     title: language.text("common.version"),
                     value: appVersion
+                )
+            }
+
+            profileSection("Developer") {
+                VitaProfileRow(
+                    icon: "person.fill",
+                    title: "Developer",
+                    value: "@sifu_ios"
                 )
             }
 
@@ -644,7 +654,7 @@ struct ContentView: View {
             HStack(spacing: 14) {
                 AppLogo(size: 52)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("NEXORA EXTERNAL")
+                    Text("AIM CORE")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(AppTheme.primaryText)
                     Text(language.text("common.play_beyond_limits").uppercased())

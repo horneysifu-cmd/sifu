@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nexora-external-ipa-${{ github.ref }}
+  group: aim-core-ipa-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -64,7 +64,7 @@ jobs:
           mkdir -p dist/Payload
           cp -R "$APP_PATH" "dist/Payload/$APP_NAME"
 
-          IPA_NAME="NEXORA EXTERNAL ${BUILD_NUMBER}"
+          IPA_NAME="AIM CORE ${BUILD_NUMBER}"
           cd dist
           zip -qry "${IPA_NAME}.ipa" Payload
           rm -rf Payload
@@ -75,6 +75,6 @@ jobs:
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: NEXORA EXTERNAL-${{ github.run_number }}
-          path: dist/NEXORA EXTERNAL ${{ github.run_number }}.ipa
+          name: AIM CORE-${{ github.run_number }}
+          path: dist/AIM CORE ${{ github.run_number }}.ipa
           if-no-files-found: error

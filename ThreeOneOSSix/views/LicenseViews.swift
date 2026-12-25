@@ -88,7 +88,7 @@ private struct UnsupportedOSLaunchView: View {
                     .font(.system(size: 28, weight: .bold))
                     .foregroundStyle(AppTheme.primaryText)
 
-                Text("This version of NEXORA EXTERNAL requires iOS 26.6.0 or later.")
+                Text("This version of AIM CORE requires iOS 26.6.0 or later.")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(AppTheme.secondaryText)
                     .multilineTextAlignment(.center)
@@ -146,7 +146,7 @@ private struct AppLaunchLoadingView: View {
         ZStack {
             AppTheme.pageBackground.ignoresSafeArea()
             VStack(spacing: 0) {
-                Text("NEXORA EXTERNAL")
+                Text("AIM CORE")
                     .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(AppTheme.primaryText)
                     .frame(maxWidth: .infinity)
@@ -181,9 +181,11 @@ struct LicenseActivationView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
+            VitaBannerVideo(isPlaying: true, resourceName: "background")
                 .ignoresSafeArea()
                 .scaleEffect(1.04)
             Color.black.opacity(0.16).ignoresSafeArea()
+            FallingStarsBackground()
 
             VStack(spacing: 0) {
                 HStack {
@@ -209,7 +211,7 @@ struct LicenseActivationView: View {
                             Spacer(minLength: 24)
 
                             VStack(spacing: 14) {
-                                Text("NEXORA EXTERNAL")
+                                Text("AIM CORE")
                                     .font(.system(size: 34, weight: .heavy))
                                     .tracking(1.0)
                                     .foregroundStyle(.white)
@@ -480,6 +482,7 @@ private struct LicenseMessagePage<Actions: View>: View {
     var body: some View {
         ZStack {
             AppTheme.pageBackground.ignoresSafeArea()
+            VitaBannerVideo(isPlaying: true, resourceName: "background")
                 .ignoresSafeArea()
                 .scaleEffect(1.04)
             Color.black.opacity(0.16).ignoresSafeArea()
@@ -527,7 +530,7 @@ struct RequiredContentUpdateView: View {
                 ScrollView {
                     VStack(spacing: 36) {
                         Spacer(minLength: 48)
-                        Text("NEXORA EXTERNAL")
+                        Text("AIM CORE")
                             .font(.system(size: 22, weight: .bold))
                             .foregroundStyle(AppTheme.primaryText)
                         releaseNotes

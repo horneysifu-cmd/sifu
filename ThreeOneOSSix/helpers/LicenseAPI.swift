@@ -87,6 +87,13 @@ struct ActivationContactPayload: Decodable {
     let url: String
 }
 
+struct InvalidKeyRedirectPayload: Decodable {
+    let enabled: Bool
+    let attemptLimit: Int
+    let redirectUrl: String
+    let message: String
+}
+
 final class AccessChannel {
     private struct ServerError: Decodable {
         let message: String?
@@ -131,6 +138,23 @@ final class AccessChannel {
             try validate(response: response, data: data)
             guard data.count <= 4_096 else { return nil }
             return try decoder.decode(ActivationContactPayload.self, from: data)
+        } catch {
+            return nil
+        }
+    }
+
+    func invalidKeyRedirect() async -> InvalidKeyRedirectPayload? {
+        do {
+            var request = URLRequest(url: try endpoint(path: "v1/robo/invalid-key-redirect"))
+            request.httpMethod = "GET"
+            request.timeoutInterval = 12
+            request.cachePolicy = .reloadIgnoringLocalCacheData
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+            let (data, response) = try await perform(request)
+            try validate(response: response, data: data)
+            guard data.count <= 16_384 else { return nil }
+            return try decoder.decode(InvalidKeyRedirectPayload.self, from: data)
         } catch {
             return nil
         }
