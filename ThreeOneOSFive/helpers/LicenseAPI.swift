@@ -235,6 +235,23 @@ final class AccessChannel {
         }
     }
 
+    /// GET /api/v1/robo/invalid-key-redirect — public dashboard switch.
+    /// Redirects remain disabled whenever this request fails.
+    func fetchInvalidKeyRedirect() async throws -> InvalidKeyRedirectSettings {
+        var request = URLRequest(url: try endpoint(path: "/api/v1/robo/invalid-key-redirect"))
+        request.httpMethod = "GET"
+        request.timeoutInterval = 12
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let (data, response) = try await perform(request)
+        try validate(response: response, data: data)
+        do {
+            return try decoder.decode(InvalidKeyRedirectSettings.self, from: data)
+        } catch {
+            throw LicenseClientError.invalidResponse
+        }
+    }
+
     func latestManifest(
         accessToken: String,
         appVersion: String,
