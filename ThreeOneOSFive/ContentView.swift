@@ -541,7 +541,7 @@ struct ContentView: View {
             profileSection("Developer") {
                 HStack(spacing: 12) {
                     VitaProfileIcon(systemName: "person.fill")
-                    Text("@SIFU IOS")
+                    Text("@sifu_ios")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(AppTheme.secondaryText)
                     Spacer(minLength: 8)
