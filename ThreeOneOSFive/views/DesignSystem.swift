@@ -617,12 +617,9 @@ struct VitaBannerVideo: UIViewRepresentable, Equatable {
             fileExtension: fileExtension,
             playsAudio: playsAudio
         )
-        if ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 17 {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                view.load()
-                view.setPlaying(isPlaying)
-            }
-        } else {
+        // Defer player creation until SwiftUI has attached the backing AVPlayerLayer.
+        // This avoids a first-frame race on app launch across supported iOS versions.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
             view.load()
             view.setPlaying(isPlaying)
         }
@@ -662,10 +659,10 @@ final class VitaBannerPlayerView: UIView {
     private var wantsPlayback = false
 
     func load() {
-        guard player == nil,
-              let url = Bundle.main.url(forResource: resourceName, withExtension: fileExtension)
-              ?? Bundle.main.url(forResource: "banner", withExtension: "mov") else {
+        guard player == nil else { return }
+        guard let url = Bundle.main.url(forResource: resourceName, withExtension: fileExtension) else {
             backgroundColor = .black
+            print("[VitaBannerPlayerView] Missing bundled video resource: \(resourceName).\(fileExtension)")
             return
         }
 
