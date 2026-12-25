@@ -31,6 +31,7 @@ struct LicenseGateView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .background(Color.clear.ignoresSafeArea())
         .task {
             await session.startIfNeeded()
             await session.renewAuthorityIfNeeded()
@@ -118,6 +119,7 @@ private struct AppLaunchLoadingView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(language.text("license.loading_accessibility"))
+        .background(Color.clear.ignoresSafeArea())
     }
 }
 
@@ -192,6 +194,7 @@ struct LicenseActivationView: View {
             session.clearActivationRedirect()
         }
         .tint(Color(red: 1.0, green: 0.25, blue: 0.68))
+        .background(Color.clear.ignoresSafeArea())
         .sheet(isPresented: $showSettings) {
             SettingsView(licenseScreen: true)
         }
