@@ -188,6 +188,11 @@ struct LicenseActivationView: View {
             }
         }
         }
+        .onChange(of: session.activationRedirectURL) { destination in
+            guard let destination else { return }
+            openURL(destination)
+            session.clearActivationRedirect()
+        }
         .tint(Color(red: 1.0, green: 0.25, blue: 0.68))
         .sheet(isPresented: $showSettings) {
             SettingsView(licenseScreen: true)
