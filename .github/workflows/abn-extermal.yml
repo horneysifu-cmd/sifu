@@ -1,12 +1,20 @@
 name: ABN EXTERNAL
 
 on:
+  push:
+    branches: [abn-external]
+    paths:
+      - ThreeOneOSFive/**
+      - ThreeOneOSFive.xcodeproj/**
+      - VitaLicensing.xcconfig
+      - checks/native/**
+      - .github/workflows/abn-extermal.yml
   workflow_dispatch:
     inputs:
       source_ref:
         description: ABN EXTERNAL source branch or commit SHA
         required: true
-        default: ipa-build
+        default: abn-external
         type: string
 
 permissions:
@@ -20,7 +28,7 @@ jobs:
       - name: Check out ABN EXTERNAL source
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_ref }}
+          ref: ${{ inputs.source_ref || github.sha }}
 
       - name: Verify source revision
         run: git rev-parse HEAD
