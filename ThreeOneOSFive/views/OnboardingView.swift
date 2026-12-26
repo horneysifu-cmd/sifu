@@ -110,7 +110,8 @@ struct OnboardingView: View {
 
     private var languagePage: some View {
         VStack(spacing: 24) {
-            AppLogo(size: 72)
+            AppLogo(size: 88)
+            VitaTitleWordmark(maxWidth: 300)
 
             VStack(spacing: 8) {
                 Text(language.text("onboarding.language_title"))

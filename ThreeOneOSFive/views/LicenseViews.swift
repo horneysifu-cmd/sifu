@@ -100,7 +100,7 @@ private struct AppLaunchLoadingView: View {
         ZStack {
             Color.clear.ignoresSafeArea()
             VStack(spacing: 0) {
-                Text("AIM CORE")
+                Text("ABN EXTERNAL")
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
@@ -130,7 +130,6 @@ struct LicenseActivationView: View {
     @EnvironmentObject private var session: LicenseSessionController
     @State private var licenseKey = ""
     @State private var showSettings = false
-    @State private var brandingPulse = false
     @AppStorage(AppTheme.accentStorageKey) private var accentHex = AppTheme.defaultAccentHex
 
     var body: some View {
@@ -241,91 +240,23 @@ struct LicenseActivationView: View {
         }
     }
 
-    // The upper title in this asset has an opaque near-black matte baked into
-    // its pixels. Remove that matte at display time without changing the
-    // purple wordmark, its dimensions, or the subtitle below it.
-    private static let activationWordmark: Image = {
-        guard let original = UIImage(named: "ActivationWordmark"),
-              let source = original.cgImage,
-              let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
-              let context = CGContext(
-                data: nil,
-                width: source.width,
-                height: source.height,
-                bitsPerComponent: 8,
-                bytesPerRow: source.width * 4,
-                space: colorSpace,
-                bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue |
-                    CGImageAlphaInfo.premultipliedLast.rawValue
-              ),
-              let data = context.data else {
-            return Image("ActivationWordmark")
-        }
-
-        let width = source.width
-        let height = source.height
-        context.draw(source, in: CGRect(x: 0, y: 0, width: CGFloat(width), height: CGFloat(height)))
-        let pixels = data.assumingMemoryBound(to: UInt8.self)
-
-        // The original 790x210 artwork has its dark title panel in the
-        // first 172 rows. Leave the existing subtitle pixels untouched.
-        let titleHeight = min(height, height * 172 / 210)
-        for y in 0..<titleHeight {
-            for x in 0..<width {
-                let i = y * context.bytesPerRow + x * 4
-                let r = Int(pixels[i])
-                let g = Int(pixels[i + 1])
-                let b = Int(pixels[i + 2])
-
-                // Keep the original RGB of colored lettering; only fade
-                // near-black matte pixels and their antialiased edges.
-                let strength = max(b - 12, max(g - 10, r - 28))
-                if strength >= 16 { continue }
-                let opacity = Double(max(0, strength)) / 16.0
-                for channel in 0..<4 {
-                    pixels[i + channel] = UInt8((Double(pixels[i + channel]) * opacity).rounded())
-                }
-            }
-        }
-
-        guard let result = context.makeImage() else {
-            return Image("ActivationWordmark")
-        }
-        return Image(uiImage: UIImage(cgImage: result, scale: original.scale, orientation: original.imageOrientation))
-    }()
-
     private var header: some View {
-        VStack(spacing: 12) {
-            Image("ActivationHeroLogo")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 142, height: 142)
-                .scaleEffect(brandingPulse ? 1.025 : 0.985)
-                .offset(y: brandingPulse ? -3 : 3)
-                .shadow(
-                    color: Color(red: 0.88, green: 0.12, blue: 1.0)
-                        .opacity(brandingPulse ? 0.78 : 0.38),
-                    radius: brandingPulse ? 24 : 12
+        Text("ABN EXTERNAL")
+            .font(.system(size: 34, weight: .heavy, design: .rounded))
+            .foregroundStyle(
+                LinearGradient(
+                    colors: [.white, Color(red: 1.0, green: 0.78, blue: 0.94)],
+                    startPoint: .top,
+                    endPoint: .bottom
                 )
-                .accessibilityLabel("AIM CORE app logo")
-
-            Self.activationWordmark
-                .resizable()
-                .scaledToFit()
-                .frame(maxWidth: 360)
-                .shadow(
-                    color: Color(red: 1.0, green: 0.12, blue: 0.72)
-                        .opacity(brandingPulse ? 0.58 : 0.28),
-                    radius: brandingPulse ? 18 : 8
-                )
-                .accessibilityLabel("AIM CORE — Your Security System")
-        }
-        .frame(maxWidth: .infinity)
-        .onAppear {
-            withAnimation(.easeInOut(duration: 2.1).repeatForever(autoreverses: true)) {
-                brandingPulse = true
-            }
-        }
+            )
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity)
+            .shadow(color: .black.opacity(0.65), radius: 5, x: 0, y: 2)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private var form: some View {
@@ -515,7 +446,7 @@ struct RequiredContentUpdateView: View {
                 ScrollView {
                     VStack(spacing: 36) {
                         Spacer(minLength: 48)
-                        Text("AIM CORE")
+                        Text("ABN EXTERNAL")
                             .font(.system(size: 22, weight: .bold))
                             .foregroundStyle(Color.white)
                         releaseNotes

@@ -85,7 +85,7 @@ struct ContentView: View {
                 .environmentObject(appState)
         }
         .alert(
-            "AIM CORE",
+            "ABN EXTERNAL",
             isPresented: Binding(
                 get: { controller.message != nil },
                 set: { if !$0 { controller.message = nil } }
@@ -155,6 +155,7 @@ struct ContentView: View {
     private var appPickerPage: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
+                AppLogo(size: 44)
                 Text(language.text("common.select_app"))
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(AppTheme.primaryText)
@@ -450,9 +451,9 @@ struct ContentView: View {
     private var profilePage: some View {
         VStack(alignment: .leading, spacing: 22) {
             HStack(spacing: 14) {
-                AppLogo(size: 52)
+                AppLogo(size: 58)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("AIM CORE")
+                    Text("ABN EXTERNAL")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(AppTheme.primaryText)
                     Text(language.text("common.play_beyond_limits"))
@@ -528,7 +529,7 @@ struct ContentView: View {
                 VitaProfileRow(
                     icon: "info.circle.fill",
                     title: language.text("common.name"),
-                    value: "AIM CORE"
+                    value: "ABN EXTERNAL"
                 )
                 VitaProfileRow(
                     icon: "square.stack.3d.up.fill",
@@ -538,10 +539,10 @@ struct ContentView: View {
             }
 
 
-            profileSection("Developer") {
+            profileSection("Owner") {
                 HStack(spacing: 12) {
                     VitaProfileIcon(systemName: "person.fill")
-                    Text("@sifu_ios")
+                    Text(verbatim: "@arafat_69_X")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(AppTheme.secondaryText)
                     Spacer(minLength: 8)
@@ -591,9 +592,9 @@ struct ContentView: View {
     private var infoPage: some View {
         VStack(alignment: .leading, spacing: 22) {
             HStack(spacing: 14) {
-                AppLogo(size: 52)
+                AppLogo(size: 58)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("AIM CORE")
+                    Text("ABN EXTERNAL")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(AppTheme.primaryText)
                     Text(language.text("common.play_beyond_limits").uppercased())

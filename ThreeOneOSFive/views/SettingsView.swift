@@ -104,8 +104,9 @@ struct SettingsView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(language.text("common.back"))
 
+            AppLogo(size: 44)
             VStack(alignment: .leading, spacing: 3) {
-                Text("AIM CORE")
+                Text("ABN EXTERNAL")
                     .font(.system(size: 25, weight: .bold))
                     .foregroundStyle(AppTheme.primaryText)
                 Text(language.text("settings.subtitle"))

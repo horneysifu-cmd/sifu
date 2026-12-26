@@ -432,7 +432,7 @@ final class AccessChannel {
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
         if raw.contains("unknown build") {
-            return .server("This app version is not allowed. Install the latest AIM CORE.")
+            return .server("This app version is not allowed. Install the latest ABN EXTERNAL.")
         }
         if raw.contains("unknown package") {
             return .server("This function is not available. Check for an update and try again.")

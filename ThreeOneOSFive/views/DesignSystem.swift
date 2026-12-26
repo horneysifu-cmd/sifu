@@ -184,25 +184,13 @@ struct VitaTitleWordmark: View {
     var alignment: Alignment = .center
 
     var body: some View {
-        Group {
-            if let mark = UIImage(named: "TitleWordmark") {
-                Image(uiImage: mark)
-                    .resizable()
-                    .scaledToFit()
-            } else {
-                VStack(spacing: 8) {
-                    (Text("ROBO ") + Text("iOS").foregroundColor(AppTheme.accent))
-                        .font(.system(size: 28, weight: .heavy))
-                        .foregroundStyle(Color.white)
-                    Text("DEV EV SHAFAYAY")
-                        .font(.system(size: 10, weight: .semibold))
-                        .tracking(1.6)
-                        .foregroundStyle(AppTheme.secondaryText)
-                }
-            }
-        }
-        .frame(maxWidth: maxWidth, alignment: alignment)
-        .accessibilityLabel("AIM CORE. Play beyond limits.")
+        Text("ABN EXTERNAL")
+            .font(.system(size: 28, weight: .heavy, design: .rounded))
+            .foregroundStyle(AppTheme.primaryText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
+            .frame(maxWidth: maxWidth, alignment: alignment)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

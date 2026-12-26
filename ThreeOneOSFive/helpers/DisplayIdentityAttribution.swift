@@ -120,9 +120,8 @@ struct DisplayAttributionSheet: View {
             Form {
                 Section {
                     HStack(spacing: 14) {
-                        AppLogo(size: 44)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("AIM CORE")
+                            Text("ABN EXTERNAL")
                                 .font(.headline)
                             Text(language.text("attribution.subtitle"))
                                 .font(.subheadline)

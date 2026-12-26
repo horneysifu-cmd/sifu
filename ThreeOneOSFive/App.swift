@@ -32,7 +32,7 @@ struct RoboIOSApp: App {
             BundledFunctionCatalog.removeFactorySeedIfNeeded()
             RuntimeGuard.inspectLaunch()
         }
-        log("app: AIM CORE launching")
+        log("app: ABN EXTERNAL launching")
     }
 
     var body: some Scene {
