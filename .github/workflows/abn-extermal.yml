@@ -1,0 +1,15 @@
+name: ABN EXTERMAL
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Await selected source
+    runs-on: ubuntu-latest
+    steps:
+      - name: Source configuration pending
+        run: echo "ABN EXTERMAL is reserved for a future source and IPA build configuration."
