@@ -1,15 +1,84 @@
-name: ABN EXTERMAL
+name: ABN EXTERNAL
 
 on:
   workflow_dispatch:
+    inputs:
+      source_ref:
+        description: ABN EXTERNAL source branch or commit SHA
+        required: true
+        default: ipa-build
+        type: string
 
 permissions:
   contents: read
 
 jobs:
-  prepare:
-    name: Await selected source
-    runs-on: ubuntu-latest
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
     steps:
-      - name: Source configuration pending
-        run: echo "ABN EXTERMAL is reserved for a future source and IPA build configuration."
+      - name: Check out ABN EXTERNAL source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+
+      - name: Verify source revision
+        run: git rev-parse HEAD
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Test release metadata validation
+        run: node --test checks/native/check-reflection.test.mjs
+
+      - name: Check device identity migration and file recovery
+        run: bash checks/native/run.sh
+
+      - name: Compile for iPhone without signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ThreeOneOSFive.xcodeproj \
+            -target roboios \
+            -configuration Release \
+            -sdk iphoneos \
+            -xcconfig VitaLicensing.xcconfig \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR="$PWD/build/Release-iphoneos" \
+            build 2>&1 | tee build.log
+
+      - name: Verify iOS 16 observation metadata in release executable
+        run: node checks/native/check-reflection.mjs build/Release-iphoneos/roboios.app/roboios
+
+      - name: Package unsigned IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="$PWD/build/Release-iphoneos/roboios.app"
+          test -d "$app"
+          test -f "$app/roboios"
+          mkdir -p output/Payload
+          ditto "$app" output/Payload/roboios.app
+          cd output
+          zip -qry abn-external-unsigned.ipa Payload
+          unzip -t abn-external-unsigned.ipa
+          shasum -a 256 abn-external-unsigned.ipa > SHA256SUMS.txt
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: abn-external-unsigned-IPA
+          path: |
+            output/abn-external-unsigned.ipa
+            output/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
