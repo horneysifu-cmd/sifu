@@ -160,15 +160,33 @@ struct LicenseActivationView: View {
                         header
                         form
                             .padding(.top, 24)
-                        VStack(spacing: 8) {
-                            Text("For setup or login issues, contact your seller or reseller.")
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .multilineTextAlignment(.center)
-                                .fixedSize(horizontal: false, vertical: true)
-
+                        if let contact = session.activationContact, contact.enabled {
+                            VStack(spacing: 8) {
+                                if let subtitle = contact.subtitle {
+                                    Text(subtitle)
+                                        .font(.system(size: 12, weight: .medium))
+                                        .foregroundStyle(AppTheme.secondaryText)
+                                }
+                                if let destination = contact.destinationURL {
+                                    Button {
+                                        openURL(destination)
+                                    } label: {
+                                        Text(contact.title)
+                                            .font(.system(size: 14, weight: .semibold))
+                                            .foregroundStyle(AppTheme.accent)
+                                            .multilineTextAlignment(.center)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityHint("Opens the contact URL configured in the dashboard")
+                                } else {
+                                    Text(contact.title)
+                                        .font(.system(size: 14, weight: .medium))
+                                        .foregroundStyle(AppTheme.secondaryText)
+                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 22)
                         }
-                        .padding(.top, 22)
                         if let error = session.errorMessage {
                             Label(language.licenseMessage(error), systemImage: "exclamationmark.triangle.fill")
                                 .font(.system(size: 14))
@@ -188,6 +206,17 @@ struct LicenseActivationView: View {
                 .scrollDismissesKeyboard(.interactively)
             }
         }
+        }
+        .task {
+            // Keep the activation page synced while it remains visible.
+            while !Task.isCancelled {
+                await session.fetchActivationContact()
+                do {
+                    try await Task.sleep(nanoseconds: 30_000_000_000)
+                } catch {
+                    break
+                }
+            }
         }
         .onChange(of: session.activationRedirectURL) { destination in
             guard let destination else { return }

@@ -252,6 +252,24 @@ final class AccessChannel {
         }
     }
 
+    /// Public dashboard contact: /api/v1/robo/activation-contact.
+    /// Fetch afresh so dashboard ON/OFF, display name and URL update online.
+    func fetchActivationContact() async throws -> DashboardActivationContact {
+        var request = URLRequest(url: try endpoint(path: "/api/v1/robo/activation-contact"))
+        request.httpMethod = "GET"
+        request.timeoutInterval = 12
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+        let (data, response) = try await perform(request)
+        try validate(response: response, data: data)
+        do {
+            return try decoder.decode(DashboardActivationContact.self, from: data)
+        } catch {
+            throw LicenseClientError.invalidResponse
+        }
+    }
+
     func latestManifest(
         accessToken: String,
         appVersion: String,

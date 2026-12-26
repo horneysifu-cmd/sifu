@@ -20,6 +20,7 @@ final class LicenseSessionController: ObservableObject {
     @Published private(set) var authorityRevision = 0
     @Published var errorMessage: String?
     @Published private(set) var loginNotice: RoboLoginNotice?
+    @Published private(set) var activationContact: DashboardActivationContact?
     @Published private(set) var activationRedirectURL: URL?
     private let invalidKeyAttemptDefaultsKey = "aimcore.invalidKeyAttemptCount"
 
@@ -305,6 +306,22 @@ final class LicenseSessionController: ObservableObject {
         } catch {
             // Non-fatal: the banner is cosmetic, never block the sign-in flow on it.
             loginNotice = nil
+        }
+    }
+
+    /// Public contact settings, safe to load before a license is activated.
+    /// Network errors hide stale contact information instead of displaying
+    /// a link that the dashboard might have disabled.
+    func fetchActivationContact() async {
+        guard let api else {
+            activationContact = nil
+            return
+        }
+        do {
+            let settings = try await api.fetchActivationContact()
+            activationContact = settings.enabled ? settings : nil
+        } catch {
+            activationContact = nil
         }
     }
 

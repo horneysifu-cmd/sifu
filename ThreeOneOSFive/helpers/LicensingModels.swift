@@ -24,6 +24,40 @@ struct RoboLoginNotice: Decodable, Equatable {
     let url: String?
 }
 
+/// Public activation contact settings controlled by the dashboard.
+/// The server returns these fields for product ROBO; disabled means hidden.
+struct DashboardActivationContact: Decodable, Equatable {
+    let enabled: Bool
+    let label: String?
+    let displayName: String?
+    let url: String?
+
+    var title: String {
+        let name = displayName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !name.isEmpty { return name }
+        let fallback = label?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return fallback.isEmpty ? "Contact support" : fallback
+    }
+
+    var subtitle: String? {
+        let text = label?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return text.isEmpty || text == title ? nil : text
+    }
+
+    var destinationURL: URL? {
+        guard enabled,
+              let raw = url?.trimmingCharacters(in: .whitespacesAndNewlines),
+              let components = URLComponents(string: raw),
+              let scheme = components.scheme?.lowercased(),
+              ["https", "tg"].contains(scheme),
+              let host = components.host, !host.isEmpty,
+              components.user == nil, components.password == nil else {
+            return nil
+        }
+        return components.url
+    }
+}
+
 struct DeviceResetResult: Decodable {
     let ok: Bool
 }
