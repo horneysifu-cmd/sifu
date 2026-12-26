@@ -1,4 +1,3 @@
-import AVFoundation
 import SwiftUI
 import UIKit
 
@@ -25,11 +24,11 @@ enum AppTheme {
         )
     }
     static var isLightMode: Bool {
-        UserDefaults.standard.string(forKey: appearanceStorageKey) == "light"
+        false
     }
 
     static var pageBackground: Color {
-        isLightMode ? Color(red: 0.965, green: 0.965, blue: 0.975) : .black
+        .black
     }
 
     static var consoleBackground: Color {
@@ -66,43 +65,6 @@ enum AppTheme {
     static let contentCardPadding: CGFloat = 16
 }
 
-
-struct FallingStarsBackground: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
-            Canvas { context, size in
-                let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
-                let count = 70
-
-                for index in 0..<count {
-                    let seed = Double(index)
-                    let x = pseudoRandom(seed * 13.17) * size.width
-                    let speed = 18.0 + pseudoRandom(seed * 7.31) * 38.0
-                    let start = pseudoRandom(seed * 5.41) * (size.height + 220.0)
-                    let y = (start + time * speed).truncatingRemainder(dividingBy: size.height + 220.0) - 110.0
-                    let length = 2.0 + pseudoRandom(seed * 9.27) * 5.0
-                    let radius = 0.7 + pseudoRandom(seed * 3.83) * 1.3
-                    let opacity = 0.28 + pseudoRandom(seed * 11.19) * 0.52
-
-                    context.fill(
-                        Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)),
-                        with: .color((AppTheme.isLightMode ? Color.black : Color.white).opacity(opacity * 0.72))
-                    )
-                }
-            }
-            .allowsHitTesting(false)
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
-    }
-
-    private func pseudoRandom(_ value: Double) -> Double {
-        let raw = sin(value * 12.9898) * 43758.5453
-        return raw - floor(raw)
-    }
-}
 
 struct AppCardBorder: View {
     var body: some View {
@@ -593,121 +555,6 @@ struct VitaLiquidTabBar: View {
     }
 }
 
-struct VitaBannerVideo: UIViewRepresentable, Equatable {
-    var isPlaying: Bool
-    var resourceName: String = "banner"
-    var fileExtension: String = "mov"
-    var playsAudio: Bool = false
-
-    func makeUIView(context: Context) -> VitaBannerPlayerView {
-        let view = VitaBannerPlayerView(
-            resourceName: resourceName,
-            fileExtension: fileExtension,
-            playsAudio: playsAudio
-        )
-        // Defer player creation until SwiftUI has attached the backing AVPlayerLayer.
-        // This avoids a first-frame race on app launch across supported iOS versions.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-            view.load()
-            view.setPlaying(isPlaying)
-        }
-        return view
-    }
-
-    func updateUIView(_ uiView: VitaBannerPlayerView, context: Context) {
-        uiView.setPlaying(isPlaying)
-    }
-}
-
-final class VitaBannerPlayerView: UIView {
-    override static var layerClass: AnyClass { AVPlayerLayer.self }
-
-    private let resourceName: String
-    private let fileExtension: String
-    private let playsAudio: Bool
-    private var playerLayerView: AVPlayerLayer { layer as! AVPlayerLayer }
-
-    init(resourceName: String, fileExtension: String = "mov", playsAudio: Bool = false) {
-        self.resourceName = resourceName
-        self.fileExtension = fileExtension
-        self.playsAudio = playsAudio
-        super.init(frame: .zero)
-        backgroundColor = .clear
-        clipsToBounds = true
-    }
-
-    required init?(coder: NSCoder) {
-        self.resourceName = "banner"
-        self.fileExtension = "mov"
-        self.playsAudio = false
-        super.init(coder: coder)
-    }
-    private var looper: AVPlayerLooper?
-    private var player: AVQueuePlayer?
-    private var wantsPlayback = false
-
-    func load() {
-        guard player == nil else { return }
-        guard let url = Bundle.main.url(forResource: resourceName, withExtension: fileExtension) else {
-            backgroundColor = .black
-            print("[VitaBannerPlayerView] Missing bundled video resource: \(resourceName).\(fileExtension)")
-            return
-        }
-
-        let item = AVPlayerItem(url: url)
-        item.preferredForwardBufferDuration = 1
-
-        let queue = AVQueuePlayer(items: [])
-        queue.automaticallyWaitsToMinimizeStalling = false
-        queue.actionAtItemEnd = .none
-        queue.isMuted = !playsAudio
-        queue.volume = playsAudio ? 1.0 : 0.0
-
-        if playsAudio {
-            do {
-                let audioSession = AVAudioSession.sharedInstance()
-                try audioSession.setCategory(.playback, mode: .moviePlayback, options: [])
-                try audioSession.setActive(true)
-            } catch {
-                // Video remains available even if the device audio session cannot be activated.
-            }
-        }
-
-        looper = AVPlayerLooper(player: queue, templateItem: item)
-        player = queue
-        playerLayerView.player = queue
-        playerLayerView.videoGravity = .resizeAspectFill
-        backgroundColor = .clear
-
-        // SwiftUI may request playback before the deferred AVPlayer is loaded.
-        // Honour that request after attaching the player, otherwise the view stays black.
-        if wantsPlayback {
-            queue.play()
-        }
-    }
-
-    func setPlaying(_ playing: Bool) {
-        guard wantsPlayback != playing else { return }
-        wantsPlayback = playing
-
-        if playing {
-            playerLayerView.player = player
-            player?.isMuted = !playsAudio
-            player?.volume = playsAudio ? 1.0 : 0.0
-            player?.play()
-        } else {
-            player?.pause()
-        }
-    }
-
-    deinit {
-        player?.pause()
-        player = nil
-        looper = nil
-    }
-}
-
-
 extension Color {
     init(hex: String) {
         let normalized = Color.normalizedHex(hex) ?? AppTheme.defaultAccentHex
@@ -745,7 +592,6 @@ struct StreamerPrivacyOverlay: View {
     var body: some View {
         ZStack {
             AppTheme.pageBackground.ignoresSafeArea()
-            FallingStarsBackground()
             VStack(spacing: 16) {
                 Image(systemName: "iphone.gen3")
                     .font(.system(size: 42, weight: .semibold))

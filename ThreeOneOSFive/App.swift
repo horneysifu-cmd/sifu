@@ -11,7 +11,6 @@ struct RoboIOSApp: App {
     @AppStorage(AppTheme.accentStorageKey) private var accentHex = AppTheme.defaultAccentHex
     @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.english.rawValue
     @AppStorage(AppTheme.streamerModeStorageKey) private var streamerMode = false
-    @AppStorage(AppTheme.appearanceStorageKey) private var appearance = AppTheme.defaultAppearance
     @StateObject private var captureMonitor = ScreenCaptureMonitor()
 
     init() {
@@ -38,17 +37,9 @@ struct RoboIOSApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack {
-                // One app-wide video player sits behind activation, loading, and the main UI.
-                // The bundled clip includes its own audio track; keep it audible and looping.
-                VitaBannerVideo(
-                    isPlaying: true,
-                    resourceName: "background",
-                    fileExtension: "mp4",
-                    playsAudio: true
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
+                Color.black
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
 
                 LicenseGateView()
                     .environmentObject(appState)
@@ -58,7 +49,7 @@ struct RoboIOSApp: App {
                     .onAppear { patchStore.reload() }
                     .environment(\.appLanguage, AppLanguage(rawValue: languageCode) ?? .english)
                     .environment(\.locale, (AppLanguage(rawValue: languageCode) ?? .english).locale)
-                    .id("\(languageCode)-\(accentHex)-\(streamerMode)-\(appearance)")
+                    .id("\(languageCode)-\(accentHex)-\(streamerMode)")
 
                 if streamerMode && captureMonitor.isCaptured {
                     StreamerPrivacyOverlay()
@@ -67,7 +58,7 @@ struct RoboIOSApp: App {
                         .zIndex(10)
                 }
             }
-            .preferredColorScheme(appearance == "light" ? .light : .dark)
+            .preferredColorScheme(.dark)
                 .onChange(of: licenseSession.state) { state in
                     if state == .authenticated, licenseSession.hasLiveAuthority {
                         appState.detectSupport()

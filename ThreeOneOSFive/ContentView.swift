@@ -17,7 +17,6 @@ struct ContentView: View {
     @State private var showSettings = false
     @State private var showOnlineNotice = false
     @AppStorage(AppTheme.accentStorageKey) private var accentHex = AppTheme.defaultAccentHex
-    @AppStorage(AppTheme.appearanceStorageKey) private var appearance = AppTheme.defaultAppearance
     @State private var profileCountdownNow = Date()
 
     private var busy: Bool { store.isBusy || controller.isWorking }
@@ -48,7 +47,7 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            // The app-wide video background is hosted once in RoboIOSApp.
+            // The solid black app background is hosted once in RoboIOSApp.
             pageScroll(homeGamesPage)
                 .opacity(tab == .home ? 1 : 0)
                 .allowsHitTesting(tab == .home)
@@ -79,7 +78,7 @@ struct ContentView: View {
         }
         .animation(.easeInOut(duration: 0.22), value: showOnlineNotice)
         .tint(AppTheme.accent)
-.preferredColorScheme(appearance == "light" ? .light : .dark)
+.preferredColorScheme(.dark)
         .sheet(isPresented: $showSettings) {
             SettingsView()
                 .environmentObject(appState)

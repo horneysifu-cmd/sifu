@@ -96,7 +96,6 @@
 		VTVID12 /* banner-gold.mov in Resources */ = {isa = PBXBuildFile; fileRef = VTVID07; };
 		VTVID13 /* banner-orange.mov in Resources */ = {isa = PBXBuildFile; fileRef = VTVID08; };
 		VTVID14 /* banner-green.mov in Resources */ = {isa = PBXBuildFile; fileRef = VTVID09; };
-		VTVID15 /* background.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = VTVID16; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -116,7 +115,6 @@
 		VTVID07 /* banner-gold.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = "banner-gold.mov"; sourceTree = "<group>"; };
 		VTVID08 /* banner-orange.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = "banner-orange.mov"; sourceTree = "<group>"; };
 		VTVID09 /* banner-green.mov */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = "banner-green.mov"; sourceTree = "<group>"; };
-		VTVID16 /* background.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "background.mp4"; sourceTree = "<group>"; };
 		3105A040 /* bad_query.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bad_query.h; sourceTree = "<group>"; };
 		3105A041 /* mcm_bridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = mcm_bridge.h; sourceTree = "<group>"; };
 		3105A050 /* ThreeOneOSFive-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "ThreeOneOSFive-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -248,7 +246,6 @@
 				VTVID07 /* banner-gold.mov */,
 				VTVID08 /* banner-orange.mov */,
 				VTVID09 /* banner-green.mov */,
-				VTVID16 /* background.mp4 */,
 			);
 			path = ThreeOneOSFive;
 			sourceTree = "<group>";
@@ -446,7 +443,6 @@
 				VTVID12,
 				VTVID13,
 				VTVID14,
-				VTVID15,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

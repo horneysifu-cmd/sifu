@@ -130,7 +130,7 @@ struct LicenseActivationView: View {
     @EnvironmentObject private var session: LicenseSessionController
     @State private var licenseKey = ""
     @State private var showSettings = false
-    @AppStorage(AppTheme.accentStorageKey) private var accentHex = AppTheme.defaultAccentHex
+    private let activationAccent = Color(red: 1.0, green: 0.79, blue: 0.35)
 
     var body: some View {
         ZStack {
@@ -143,9 +143,9 @@ struct LicenseActivationView: View {
                     } label: {
                         Image(systemName: "gearshape.fill")
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(AppTheme.accent)
+                            .foregroundStyle(activationAccent)
                             .frame(width: 38, height: 38)
-                            .background(AppTheme.accent.opacity(0.12), in: Circle())
+                            .background(activationAccent.opacity(0.12), in: Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(language.text("common.settings"))
@@ -172,7 +172,7 @@ struct LicenseActivationView: View {
                                     } label: {
                                         Text(contact.title)
                                             .font(.system(size: 14, weight: .semibold))
-                                            .foregroundStyle(AppTheme.accent)
+                                            .foregroundStyle(activationAccent)
                                             .multilineTextAlignment(.center)
                                     }
                                     .buttonStyle(.plain)
@@ -222,7 +222,7 @@ struct LicenseActivationView: View {
             openURL(destination)
             session.clearActivationRedirect()
         }
-        .tint(Color(red: 1.0, green: 0.25, blue: 0.68))
+        .tint(activationAccent)
         .background(Color.clear.ignoresSafeArea())
         .sheet(isPresented: $showSettings) {
             SettingsView(licenseScreen: true)
@@ -233,7 +233,7 @@ struct LicenseActivationView: View {
                     showSettings = true
                 } label: {
                     Image(systemName: "gearshape.fill")
-                        .foregroundStyle(AppTheme.accent)
+                        .foregroundStyle(activationAccent)
                 }
                 .accessibilityLabel(language.text("common.settings"))
             }
@@ -245,7 +245,7 @@ struct LicenseActivationView: View {
             .font(.system(size: 34, weight: .heavy, design: .rounded))
             .foregroundStyle(
                 LinearGradient(
-                    colors: [.white, Color(red: 1.0, green: 0.78, blue: 0.94)],
+                    colors: [.white, Color(red: 1.0, green: 0.88, blue: 0.55)],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -264,12 +264,12 @@ struct LicenseActivationView: View {
             Text(language.text("license.key_title"))
                 .font(.system(size: 11, weight: .semibold))
                 .tracking(1.4)
-                .foregroundStyle(AppTheme.tertiaryText)
+                .foregroundStyle(activationAccent.opacity(0.90))
 
             HStack(spacing: 10) {
                 Image(systemName: "key.fill")
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(AppTheme.tertiaryText)
+                    .foregroundStyle(activationAccent.opacity(0.90))
                     .accessibilityHidden(true)
 
                 SecureField(language.text("license.key_placeholder"), text: $licenseKey)
@@ -284,7 +284,7 @@ struct LicenseActivationView: View {
             .padding(.horizontal, 18)
             .frame(height: 56)
             .background(Color.white.opacity(0.06), in: Capsule())
-            .overlay(Capsule().stroke(Color(red: 0.86, green: 0.24, blue: 0.82).opacity(0.22), lineWidth: 1))
+            .overlay(Capsule().stroke(activationAccent.opacity(0.65), lineWidth: 1))
 
             Button {
                 Task {
@@ -297,30 +297,30 @@ struct LicenseActivationView: View {
                 HStack(spacing: 8) {
                     if session.isWorking {
                         ProgressView()
-                            .tint(.white)
+                            .tint(.black)
                     } else {
                         Image(systemName: "key.fill")
                     }
                     Text(session.isWorking ? language.text("license.activating") : language.text("license.activate"))
                 }
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(.black)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
                 .background(
                     LinearGradient(
                         colors: [
-                            Color(red: 0.98, green: 0.18, blue: 0.48),
-                            Color(red: 0.42, green: 0.02, blue: 0.30),
-                            Color(red: 0.96, green: 0.20, blue: 0.70)
+                            Color(red: 1.0, green: 0.90, blue: 0.56),
+                            activationAccent,
+                            Color(red: 0.92, green: 0.66, blue: 0.22)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     ),
                     in: Capsule()
                 )
-                .overlay(Capsule().stroke(Color(red: 1.0, green: 0.48, blue: 0.82).opacity(0.72), lineWidth: 1))
-                .shadow(color: Color(red: 1.0, green: 0.12, blue: 0.62).opacity(0.32), radius: 14, y: 4)
+                .overlay(Capsule().stroke(Color(red: 1.0, green: 0.90, blue: 0.56).opacity(0.90), lineWidth: 1))
+                .shadow(color: activationAccent.opacity(0.26), radius: 14, y: 4)
             }
             .buttonStyle(.plain)
             .disabled(session.isWorking || licenseKey.trimmingCharacters(

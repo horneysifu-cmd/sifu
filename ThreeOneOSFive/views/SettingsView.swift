@@ -12,11 +12,9 @@ struct SettingsView: View {
     @AppStorage(AppLanguage.storageKey) private var savedLanguageCode = AppLanguage.english.rawValue
     @AppStorage(AppTheme.accentStorageKey) private var savedAccentHex = AppTheme.defaultAccentHex
     @AppStorage(AppTheme.streamerModeStorageKey) private var savedStreamerMode = false
-    @AppStorage(AppTheme.appearanceStorageKey) private var savedAppearance = AppTheme.defaultAppearance
 
     @State private var draftLanguageCode = AppLanguage.english.rawValue
     @State private var draftAccentHex = AppTheme.defaultAccentHex
-    @State private var draftAppearance = AppTheme.defaultAppearance
     @State private var showSaved = false
     @State private var invalidColor = false
 
@@ -40,13 +38,11 @@ struct SettingsView: View {
         NavigationStack {
             ZStack {
                 AppTheme.pageBackground.ignoresSafeArea()
-                FallingStarsBackground()
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
                         header
                         accentSection
-                        appearanceSection
                         languageSection
                         if !licenseScreen {
                             streamerSection
@@ -65,7 +61,7 @@ struct SettingsView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
         }
-        .preferredColorScheme(draftAppearance == "light" ? .light : .dark)
+        .preferredColorScheme(.dark)
         .onAppear {
             let validLanguage = AppLanguage(rawValue: savedLanguageCode)
             if validLanguage == nil {
@@ -81,7 +77,6 @@ struct SettingsView: View {
 
             draftLanguageCode = (validLanguage ?? .english).rawValue
             draftAccentHex = validAccent
-            draftAppearance = savedAppearance == "light" ? "light" : "dark"
         }
         .alert(language.text("settings.invalid_color"), isPresented: $invalidColor) {
             Button(language.text("common.done"), role: .cancel) {}
@@ -162,44 +157,6 @@ struct SettingsView: View {
                 .font(.system(size: 11))
                 .foregroundStyle(AppTheme.tertiaryText)
         }
-    }
-
-    private var appearanceSection: some View {
-        settingsCard(title: language.text("settings.appearance"), icon: "circle.lefthalf.filled") {
-            HStack(spacing: 10) {
-                appearanceButton(title: language.text("settings.dark_mode"), icon: "moon.fill", value: "dark")
-                appearanceButton(title: language.text("settings.light_mode"), icon: "sun.max.fill", value: "light")
-            }
-        }
-    }
-
-    private func appearanceButton(title: String, icon: String, value: String) -> some View {
-        Button {
-            draftAppearance = value
-        } label: {
-            VStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.system(size: 18, weight: .semibold))
-                Text(title)
-                    .font(.system(size: 12, weight: .semibold))
-                if draftAppearance == value {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(AppTheme.accent)
-                } else {
-                    Color.clear.frame(height: 13)
-                }
-            }
-            .foregroundStyle(AppTheme.primaryText)
-            .frame(maxWidth: .infinity)
-            .frame(height: 92)
-            .background(AppTheme.controlFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(draftAppearance == value ? AppTheme.accent.opacity(0.65) : AppTheme.hairline, lineWidth: 1)
-            }
-        }
-        .buttonStyle(.plain)
     }
 
     private var languageSection: some View {
@@ -385,7 +342,6 @@ struct SettingsView: View {
 
         savedLanguageCode = AppLanguage(rawValue: draftLanguageCode)?.rawValue ?? AppLanguage.english.rawValue
         savedAccentHex = normalized
-        savedAppearance = draftAppearance == "light" ? "light" : "dark"
         showSaved = true
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
