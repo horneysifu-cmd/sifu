@@ -37,7 +37,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                AppTheme.pageBackground.ignoresSafeArea()
+                ABNVideoBackground().ignoresSafeArea()
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {

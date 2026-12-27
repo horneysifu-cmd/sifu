@@ -154,7 +154,7 @@ struct DisplayAttributionSheet: View {
             .formStyle(.grouped)
             .tint(AppTheme.accent)
             .scrollContentBackground(.hidden)
-            .background(AppTheme.pageBackground)
+            .background { ABNVideoBackground().ignoresSafeArea() }
             .navigationTitle(language.text("attribution.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

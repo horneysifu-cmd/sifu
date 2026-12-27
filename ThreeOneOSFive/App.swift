@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import AVFoundation
 
 @main
 struct RoboIOSApp: App {
@@ -8,6 +9,8 @@ struct RoboIOSApp: App {
     @StateObject private var licenseSession = LicenseSessionController()
     @StateObject private var contentUpdates = ContentUpdateController()
     @Environment(\.scenePhase) private var scenePhase
+    @State private var launchVoicePlayer: AVAudioPlayer?
+    @State private var didPlayLaunchVoice = false
     @AppStorage(AppTheme.accentStorageKey) private var accentHex = AppTheme.defaultAccentHex
     @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.english.rawValue
     @AppStorage(AppTheme.streamerModeStorageKey) private var streamerMode = false
@@ -37,7 +40,7 @@ struct RoboIOSApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack {
-                Color.black
+                ABNVideoBackground()
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
 
@@ -59,13 +62,22 @@ struct RoboIOSApp: App {
                 }
             }
             .preferredColorScheme(.dark)
+            .onAppear {
+                if scenePhase == .active { playLaunchVoiceIfNeeded() }
+            }
                 .onChange(of: licenseSession.state) { state in
                     if state == .authenticated, licenseSession.hasLiveAuthority {
                         appState.detectSupport()
                     }
                 }
                 .onChange(of: scenePhase) { phase in
+                    if phase == .background {
+                        launchVoicePlayer?.stop()
+                        launchVoicePlayer = nil
+                        didPlayLaunchVoice = false
+                    }
                     if phase == .active {
+                        playLaunchVoiceIfNeeded()
                         Task {
                             await licenseSession.sceneBecameActive()
                             if licenseSession.state == .authenticated,
@@ -75,6 +87,30 @@ struct RoboIOSApp: App {
                         }
                     }
                 }
+        }
+    }
+
+    // Play once on launch or return from the background, not on UI redraws.
+    private func playLaunchVoiceIfNeeded() {
+        guard !didPlayLaunchVoice else { return }
+        didPlayLaunchVoice = true
+        guard let url = Bundle.main.url(forResource: "LaunchVoice", withExtension: "mp3") else {
+            log("app: launch voice resource missing")
+            return
+        }
+        do {
+            // Respect the system silent switch and volume; do not interrupt other audio.
+            try AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default)
+            let player = try AVAudioPlayer(contentsOf: url)
+            player.numberOfLoops = 0
+            player.volume = 1.0
+            player.prepareToPlay()
+            launchVoicePlayer = player
+            if !player.play() {
+                log("app: launch voice could not start")
+            }
+        } catch {
+            log("app: launch voice unavailable: \(error.localizedDescription)")
         }
     }
 }

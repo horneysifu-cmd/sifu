@@ -47,7 +47,7 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            // The solid black app background is hosted once in RoboIOSApp.
+            // The silent video background is hosted once in RoboIOSApp.
             pageScroll(homeGamesPage)
                 .opacity(tab == .home ? 1 : 0)
                 .allowsHitTesting(tab == .home)

@@ -26,8 +26,7 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            AppTheme.pageBackground
-                .ignoresSafeArea()
+            ABNVideoBackground().ignoresSafeArea()
 
             VStack(spacing: 0) {
                 header
@@ -63,7 +62,7 @@ struct OnboardingView: View {
         .padding(.top, 16)
         .padding(.bottom, 8)
         .frame(maxWidth: .infinity)
-        .background(AppTheme.pageBackground)
+        .background(Color.clear)
     }
 
     @ViewBuilder

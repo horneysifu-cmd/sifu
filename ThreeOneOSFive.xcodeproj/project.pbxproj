@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A4B202612260000000000004 /* BackgroundVideo.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = A4B202612260000000000003; };
+		A4B202612260000000000002 /* LaunchVoice.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A4B202612260000000000001; };
 		3105A200 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A020; };
 		3105A201 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A021; };
 		3105A203 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A023; };
@@ -99,6 +101,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		A4B202612260000000000003 /* BackgroundVideo.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = BackgroundVideo.mp4; sourceTree = "<group>"; };
+		A4B202612260000000000001 /* LaunchVoice.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = LaunchVoice.mp3; sourceTree = "<group>"; };
 		3105A010 /* roboios.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "roboios.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3105A020 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		3105A021 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -241,6 +245,8 @@
 				3105A406 /* kexploit */,
 				3105A120 /* Localizable.strings */,
 				3105A031 /* Assets.xcassets */,
+				A4B202612260000000000003 /* BackgroundVideo.mp4 */,
+				A4B202612260000000000001 /* LaunchVoice.mp3 */,
 				VTVID05 /* banner-red.mov */,
 				VTVID06 /* banner-blue.mov */,
 				VTVID07 /* banner-gold.mov */,
@@ -437,6 +443,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				3105A211,
+				A4B202612260000000000004 /* BackgroundVideo.mp4 in Resources */,
+				A4B202612260000000000002 /* LaunchVoice.mp3 in Resources */,
 				3105A228,
 				VTVID10,
 				VTVID11,

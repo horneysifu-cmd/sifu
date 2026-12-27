@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import AVFoundation
 
 enum AppTheme {
     static let accentStorageKey = "roboAccentHex"
@@ -591,7 +592,7 @@ struct StreamerPrivacyOverlay: View {
 
     var body: some View {
         ZStack {
-            AppTheme.pageBackground.ignoresSafeArea()
+            ABNVideoBackground().ignoresSafeArea()
             VStack(spacing: 16) {
                 Image(systemName: "iphone.gen3")
                     .font(.system(size: 42, weight: .semibold))
@@ -613,5 +614,81 @@ struct StreamerPrivacyOverlay: View {
             .frame(maxWidth: 430)
         }
         .accessibilityHidden(true)
+    }
+}
+
+
+// MARK: - Shared full-screen video theme
+// A single player at the app root stays alive across activation and tab changes.
+// Independently presented screens can use their own opaque background.
+private final class ABNVideoPlayback: ObservableObject {
+    let player = AVQueuePlayer()
+    private var looper: AVPlayerLooper?
+
+    init() {
+        player.isMuted = true
+        player.volume = 0
+        guard let url = Bundle.main.url(forResource: "BackgroundVideo", withExtension: "mp4") else {
+            return
+        }
+        looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
+    }
+}
+
+private final class ABNVideoSurface: UIView {
+    override class var layerClass: AnyClass { AVPlayerLayer.self }
+
+    var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
+}
+
+private struct ABNVideoLayer: UIViewRepresentable {
+    let player: AVQueuePlayer
+
+    func makeUIView(context: Context) -> ABNVideoSurface {
+        let view = ABNVideoSurface()
+        view.backgroundColor = .black
+        view.isUserInteractionEnabled = false
+        view.playerLayer.videoGravity = .resizeAspectFill
+        view.playerLayer.player = player
+        return view
+    }
+
+    func updateUIView(_ uiView: ABNVideoSurface, context: Context) {
+        if uiView.playerLayer.player !== player {
+            uiView.playerLayer.player = player
+        }
+    }
+
+    static func dismantleUIView(_ uiView: ABNVideoSurface, coordinator: ()) {
+        uiView.playerLayer.player = nil
+    }
+}
+
+struct ABNVideoBackground: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var playback = ABNVideoPlayback()
+
+    var body: some View {
+        ZStack {
+            Color.black
+            ABNVideoLayer(player: playback.player)
+            // Keep white and gold labels legible over the bright central image.
+            Color.black.opacity(0.22)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear {
+            if scenePhase == .active { playback.player.play() }
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active {
+                playback.player.play()
+            } else {
+                playback.player.pause()
+            }
+        }
+        .onDisappear { playback.player.pause() }
     }
 }
