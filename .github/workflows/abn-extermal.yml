@@ -4,10 +4,7 @@ on:
   push:
     branches: [abn-external]
     paths:
-      - ThreeOneOSFive/**
-      - ThreeOneOSFive.xcodeproj/**
-      - VitaLicensing.xcconfig
-      - checks/native/**
+      - abn-source/**
       - .github/workflows/abn-extermal.yml
   workflow_dispatch:
     inputs:
@@ -24,6 +21,9 @@ jobs:
   build:
     runs-on: macos-15-intel
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: abn-source
     steps:
       - name: Check out ABN EXTERNAL source
         uses: actions/checkout@v4
@@ -33,42 +33,43 @@ jobs:
       - name: Verify source revision
         run: git rev-parse HEAD
 
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Test release metadata validation
-        run: node --test checks/native/check-reflection.test.mjs
+      - name: Test source policy and localization
+        run: bash Tests/run_policy_tests.sh
 
-      - name: Check device identity migration and file recovery
-        run: bash checks/native/run.sh
+      - name: Generate runtime license material
+        run: python3 ThreeOneOSSix/scripts/embed-runtime-material.py ThreeOneOSSix/helpers/RuntimeMaterial.generated.swift
 
       - name: Compile for iPhone without signing
         shell: bash
         run: |
           set -euo pipefail
           xcodebuild \
-            -project ThreeOneOSFive.xcodeproj \
-            -target roboios \
+            -project ThreeOneOSSix.xcodeproj \
+            -scheme 3106 \
             -configuration Release \
             -sdk iphoneos \
-            -xcconfig VitaLicensing.xcconfig \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            CONFIGURATION_BUILD_DIR="$PWD/build/Release-iphoneos" \
-            build 2>&1 | tee build.log
-
-      - name: Verify iOS 16 observation metadata in release executable
-        run: node checks/native/check-reflection.mjs build/Release-iphoneos/roboios.app/roboios
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            clean build 2>&1 | tee build.log
 
       - name: Package unsigned IPA
         shell: bash
         run: |
           set -euo pipefail
-          app="$PWD/build/Release-iphoneos/roboios.app"
+          app="$PWD/build/Build/Products/Release-iphoneos/airliftios.app"
           test -d "$app"
-          test -f "$app/roboios"
+          test -f "$app/airliftios"
           mkdir -p output/Payload
-          ditto "$app" output/Payload/roboios.app
+          ditto "$app" output/Payload/airliftios.app
           cd output
           zip -qry abn-external-unsigned.ipa Payload
           unzip -t abn-external-unsigned.ipa
@@ -79,8 +80,8 @@ jobs:
         with:
           name: abn-external-unsigned-IPA
           path: |
-            output/abn-external-unsigned.ipa
-            output/SHA256SUMS.txt
+            abn-source/output/abn-external-unsigned.ipa
+            abn-source/output/SHA256SUMS.txt
           if-no-files-found: error
 
       - name: Upload build log
@@ -88,5 +89,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-log
-          path: build.log
+          path: abn-source/build.log
           if-no-files-found: ignore
