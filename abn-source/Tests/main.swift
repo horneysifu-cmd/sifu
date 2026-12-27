@@ -1824,10 +1824,9 @@ expect(ExploitSupportPolicy.supportsKernelExploit(major: 18, minor: 7, patch: 1,
 expectFalse(ExploitSupportPolicy.supportsKernelExploit(major: 18, minor: 7, patch: 2, isA10: true),
             "A10 + iOS 18.7.2 refused by the version rule, not the chip rule")
 
-// The A10 gate only removes kernel access; 26.x backends are unaffected
-// because they never use the kernel chain.
-expect(ExploitSupportPolicy.isSupported(major: 26, minor: 0, patch: 0, build: "any", isA10: true),
-       "A10 does not lose bad_query on 26.0")
+// The release-wide minimum iOS version applies regardless of device chip.
+expectFalse(ExploitSupportPolicy.isSupported(major: 26, minor: 0, patch: 0, build: "any", isA10: true),
+            "A10 + iOS 26.0 is below the current minimum launch version")
 expectFalse(ExploitSupportPolicy.isSupported(major: 17, minor: 7, patch: 9, build: "any", isA10: true),
             "A10 + iOS 17 has no backend left, so it is unsupported")
 
@@ -1854,7 +1853,7 @@ expect(a10Reason?.key != "status.unsupported_reason",
        "A10 rejection uses its own key, not the generic OS one")
 expect(RejectionReason.make(
     major: 17, minor: 7, patch: 9, build: "21H16", osVersion: "iOS 17.7.9 (21H16)"
-) == nil, "non-A10 + iOS 17.7 has no rejection")
+)?.key == "status.unsupported_reason", "non-A10 + iOS 17.7 is also below the current minimum launch version")
 
 // MARK: - JailbreakDetector (F-09)
 //
