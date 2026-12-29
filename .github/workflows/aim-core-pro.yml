@@ -1,0 +1,14 @@
+name: AIM CORE PRO
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Await source code
+        run: echo 'AIM CORE PRO workflow is ready for source integration. No IPA build configured yet.'
